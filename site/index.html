@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quran Galaxy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;600&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, reverent, wonder-filled; a star atlas you browse slowly
+   IDEA: a printed celestial chart, each surah a constellation on a spiral
+   PICTURE: the full-screen verse galaxy itself, 6,236 real stars
+   COLOUR and TYPE: warm paper white, Makki teal, Madani gold, violet links; Reem Kufi titles, Noto Sans body, Amiri for Arabic
+   LAYOUT: slim header with search and two toggles, galaxy fills the screen, verse card slides up from below (right panel on wide screens) */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdfaf3,#0f1a17);--panel:light-dark(#ffffff,#16231f);--ink:light-dark(#1d2a25,#ecf1ee);--soft:light-dark(#5d6b65,#a9b8b1);
+--line:light-dark(#e6dfcd,#2a3a34);--mk:light-dark(#13876f,#3cc5a2);--md:light-dark(#c0861a,#e8b04a);--link:light-dark(#5b4fc7,#a39bff);
+--chip:light-dark(#f3ecda,#22332d);--glow:light-dark(#d1495b,#ff7d8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{padding:12px max(3vw,14px) 10px;border-bottom:1px solid var(--line);background:var(--bg);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;z-index:3}
+.brand{display:flex;align-items:baseline;gap:10px;flex:1 1 220px}
+h1{font:600 clamp(22px,3vw,30px)/1.05 "Reem Kufi",sans-serif;margin:0;letter-spacing:.2px}
+.count{font-size:13px;color:var(--soft);white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:2 1 520px;justify-content:flex-end}
+.search{position:relative;flex:1 1 230px;max-width:360px}
+.search input{width:100%;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:16px "Noto Sans",sans-serif;padding:0 40px 0 16px}
+.search input:focus{outline:2px solid var(--link);outline-offset:1px}
+.search button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;cursor:pointer;display:none}
+.segs{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.grp{display:inline-flex;align-items:center;gap:8px}.sl{font-size:13px;color:var(--soft)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:3px}
+.seg button{height:36px;min-width:44px;border:0;border-radius:18px;background:transparent;color:var(--soft);font:500 14px "Noto Sans",sans-serif;padding:0 12px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.card button:focus-visible,.res button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+main{position:relative;flex:1;min-height:0;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.legend{position:absolute;left:max(3vw,14px);top:12px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);pointer-events:none;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:4px 10px;border-radius:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:14px;color:var(--soft);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:8px 16px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.status{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:15px}
+.res{position:absolute;left:max(3vw,14px);top:52px;width:min(380px,calc(100% - 28px));max-height:46%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:none;z-index:2}
+.res .rh{position:sticky;top:0;background:var(--panel);padding:10px 14px;font-size:13px;color:var(--soft);border-bottom:1px solid var(--line)}
+.res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 14px;font:14px/1.45 "Noto Sans",sans-serif;cursor:pointer}
+.res button b{color:var(--glow);font-weight:600;margin-right:6px}
+.res .tw{display:block;font-size:12px;color:var(--soft);margin-top:2px}.res .tw span{font:17px/1.5 "Amiri",serif;color:var(--ink)}
+.card{position:absolute;left:0;right:0;bottom:0;max-height:56%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px max(4vw,16px) 22px;transform:translateY(105%);transition:transform .3s ease;z-index:2}
+.card.open{transform:none}
+@media(min-width:900px){.card{left:auto;top:0;width:420px;max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:0;transform:translateX(105%)}.card.open{transform:none}}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ref{font:600 20px/1.2 "Reem Kufi",sans-serif;margin:0}
+.meta{font-size:13px;color:var(--soft);margin-top:2px}
+.x{width:44px;height:44px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);font-size:20px;cursor:pointer;flex:none}
+.arabic{font:400 clamp(24px,4.5vw,30px)/2 "Amiri",serif;direction:rtl;text-align:right;margin:14px 0 6px;color:var(--ink)}
+.trans{font-size:16px;margin:0 0 4px}
+.src{font-size:13px;color:var(--soft);margin:0 0 12px}
+.lbl{font-size:13px;color:var(--soft);margin:14px 0 6px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;border:0;border-radius:18px;background:var(--chip);color:var(--ink);font:14px "Noto Sans",sans-serif;padding:0 14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--link);color:#fff}
+.sim button{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);padding:10px 12px;margin-bottom:6px;font:14px/1.45 "Noto Sans",sans-serif;cursor:pointer}
+.sim b{color:var(--link);margin-right:6px;font-weight:600}
+.none{font-size:14px;color:var(--soft)}
+.nav{display:flex;gap:8px;margin-top:14px}
+.nav button{flex:1;height:44px;border:1px solid var(--line);border-radius:22px;background:transparent;color:var(--ink);font:500 14px "Noto Sans",sans-serif;cursor:pointer}
+.pick{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 28px);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;font-size:14px;z-index:4}
+.pick button{flex:none;height:36px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);font:500 13px "Noto Sans",sans-serif;padding:0 14px;cursor:pointer}
+.pathbtn{position:absolute;right:max(3vw,14px);bottom:18px;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);font:600 14px "Noto Sans",sans-serif;padding:0 16px;cursor:pointer;z-index:1;box-shadow:0 2px 10px rgb(0 0 0 / .08)}
+.race{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px}
+.race div{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 0}.race span{flex:1}
+.race i{width:12px;height:12px;border-radius:50%;flex:none}.race em{font:600 18px "Noto Sans",sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.race .none{margin:2px 0 0;text-align:right;font-size:12px}
+.verdict{font-size:15px;margin:12px 0}
+.why{font-size:13px;color:var(--soft);margin:-2px 0 4px 12px}.why span{font:18px/1.6 "Amiri",serif;color:var(--ink)}
+.revbtn{position:absolute;left:max(3vw,14px);bottom:18px;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);font:600 14px "Noto Sans",sans-serif;padding:0 16px;cursor:pointer;z-index:1;box-shadow:0 2px 10px rgb(0 0 0 / .08)}
+.replay{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,calc(100% - 28px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px 8px;z-index:3;display:none;box-shadow:0 4px 18px rgb(0 0 0 / .1)}
+.rp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#rpName{font:600 17px/1.3 "Reem Kufi",sans-serif}#rpMeta{font-size:13px;color:var(--soft)}
+.rp-ctl{display:flex;gap:6px;flex:none}.rp-ctl button{height:40px;min-width:44px;border:1px solid var(--line);border-radius:20px;background:transparent;color:var(--ink);font:500 14px "Noto Sans",sans-serif;padding:0 12px;cursor:pointer}
+.rp-bar{display:flex;gap:1px;height:16px;margin-top:10px;cursor:pointer;align-items:center}
+.rp-bar span{flex:1;height:12px;border-radius:2px;opacity:.18;transition:opacity .3s}
+.rp-bar .mk{background:var(--mk)}.rp-bar .md{background:var(--md)}.rp-bar .on{opacity:1}.rp-bar .cur{height:16px}
+.rp-eras{display:flex;font-size:12px;color:var(--soft);margin-top:3px}.rp-eras span+span{border-left:2px solid var(--ink);padding-left:6px}
+.rp-note{font-size:11px;color:var(--soft);margin:4px 0 0}
+.skybtn{position:absolute;right:max(3vw,14px);bottom:70px;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);font:600 14px "Noto Sans",sans-serif;padding:0 16px;cursor:pointer;z-index:1;box-shadow:0 2px 10px rgb(0 0 0 / .08)}
+.skybtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.replay.skyp{top:10px;bottom:auto}.skyp .rp-bar span{opacity:.12}
+.share{position:fixed;inset:0;background:rgb(20 28 25 / .55);display:none;place-items:center;z-index:20;padding:16px}
+.sh-box{background:var(--panel);border-radius:18px;padding:14px;width:min(460px,100%);max-height:100%;overflow:auto}
+.sh-box img{display:block;width:100%;aspect-ratio:4/5;border-radius:10px;border:1px solid var(--line);background:var(--chip)}
+.sh-box .none{margin:10px 2px 0}
+.nav .btn{flex:1;height:44px;border:1px solid var(--line);border-radius:22px;color:var(--ink);font:500 14px "Noto Sans",sans-serif;display:grid;place-items:center;text-decoration:none}
+footer{font-size:12px;color:var(--soft);padding:6px max(3vw,14px);border-top:1px solid var(--line);background:var(--bg)}
+footer a{color:inherit}
+@media(max-width:600px){.hint{bottom:72px}header{gap:8px;padding-top:10px}.seg button{padding:0 10px;font-size:13px}.sl{display:none}footer{font-size:11px}.tools{justify-content:flex-start}.search{max-width:none;flex-basis:100%}.legend{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Quran Galaxy</h1><span class="count">6,236 verses · 114 surahs</span></div>
+  <div class="tools">
+    <div class="search"><input id="q" type="text" enterkeyhint="search" placeholder="Search: patience, Moses, mercy…" aria-label="Search verses or topics" autocomplete="off"><button id="qx" aria-label="Clear search">×</button></div>
+    <span class="segs"><span class="grp"><span class="sl">Lines</span><div class="seg" role="group" aria-label="Lines"><button id="mW" aria-pressed="true">Wording</button><button id="mT" aria-pressed="false">Topic</button></div></span>
+    <span class="grp"><span class="sl">Colour</span><div class="seg" role="group" aria-label="Colour"><button id="cM" aria-pressed="true">Makki/Madani</button><button id="cJ" aria-pressed="false">Juz</button><button id="cO" aria-pressed="false">Order</button></div></span>
+    <span class="grp"><span class="sl">View</span><div class="seg" role="group" aria-label="View"><button id="v2" aria-pressed="true">Galaxy</button><button id="v3" aria-pressed="false">Sphere</button></div></span></span>
+  </div>
+</header>
+<main>
+  <canvas id="sky" aria-label="Galaxy of all Quran verses, one star per ayah, grouped by surah along a spiral"></canvas>
+  <div class="legend" id="legend"></div>
+  <div class="res" id="res"></div>
+  <div class="pick" id="pick"><span></span><button id="pickx">Cancel</button></div>
+  <button class="revbtn" id="revBtn" title="Light the surahs in the order they were revealed">▶ Replay revelation</button>
+  <div class="replay" id="replay"><div class="rp-top"><div><b id="rpName"></b><div id="rpMeta"></div></div>
+    <div class="rp-ctl"><button id="rpPlay">❚❚ Pause</button><button id="rpStop" aria-label="Close replay">×</button></div></div>
+    <div class="rp-bar" id="rpBar" aria-label="Timeline of the 114 surahs in revelation order; tap to jump"></div><div class="rp-eras" id="rpEras"></div>
+    <p class="rp-note">Order: one traditional chronology (quran-meta, Hafs). Scholars differ on some details.</p></div>
+  <button class="skybtn" id="skyBtn" aria-pressed="false" title="Verses you have opened stay lit">✦ My sky</button>
+  <div class="replay skyp" id="skyPanel"><div class="rp-top"><div><b id="skName"></b><div id="skMeta"></div></div>
+    <div class="rp-ctl"><button id="skClear">Clear</button><button id="skStop" aria-label="Close My sky">×</button></div></div>
+    <div class="rp-bar" id="skBar" aria-label="Your progress in each of the 114 surahs; tap one to continue"></div>
+    <p class="rp-note">Saved only in this browser, no login. Tap a surah on the bar to continue where you left off.</p></div>
+  <div class="share" id="share" role="dialog" aria-modal="true" aria-label="Share this verse as a picture"><div class="sh-box">
+    <img id="shImg" alt=""><p class="none" id="shMsg"></p>
+    <div class="nav"><button id="shGo">⤴ Share</button><a id="shDl" class="btn" href="#">⬇ Download</a><button id="shX">Close</button></div></div></div>
+  <button class="pathbtn" id="pathBtn" title="Race two search methods between verses">⚔ Verse path</button>
+  <div class="hint" id="hint">Tap any star · pinch or scroll to zoom</div>
+  <div class="status" id="status">Loading the galaxy…</div>
+  <aside class="card" id="card" aria-live="polite"></aside>
+</main>
+<footer>Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Quran Text</a> (© Tanzil Project, CC BY 3.0, unchanged) · English: Saheeh International via <a href="https://tanzil.net/trans/" target="_blank" rel="noopener">tanzil.net</a>, non-commercial use · Links: shared Arabic phrases · Topics: keywords in the translation · Free, non-commercial</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const META = {"surahs":[{"n":1,"name":"Al-Faatiha","en":"The Opening","ar":"سُوْرَةُ الْفَاتِحَةِ","ayahs":7,"order":5,"mk":1},{"n":2,"name":"Al-Baqara","en":"The Cow","ar":"سُوْرَةُ البَقَرَةِ","ayahs":286,"order":87,"mk":0},{"n":3,"name":"Aal-i-Imraan","en":"The Family of Imraan","ar":"سُوْرَةُ اٰلِ عِمْرٰنَ","ayahs":200,"order":89,"mk":0},{"n":4,"name":"An-Nisaa","en":"The Women","ar":"سُوْرَةُ النِّسَآءِ","ayahs":176,"order":92,"mk":0},{"n":5,"name":"Al-Maaida","en":"The Table","ar":"سُوْرَةُ المَآئِدَةِ","ayahs":120,"order":112,"mk":0},{"n":6,"name":"Al-An'aam","en":"The Cattle","ar":"سُوْرَةُ الْاَنْعَامِ","ayahs":165,"order":55,"mk":1},{"n":7,"name":"Al-A'raaf","en":"The Heights","ar":"سُوْرَةُ الْاَعْرَافِ","ayahs":206,"order":39,"mk":1},{"n":8,"name":"Al-Anfaal","en":"The Spoils of War","ar":"سُوْرَةُ الْاَنْفَالِ","ayahs":75,"order":88,"mk":0},{"n":9,"name":"At-Tawba","en":"The Repentance","ar":"سُوْرَةُ التَّوْبَةِ","ayahs":129,"order":113,"mk":0},{"n":10,"name":"Yunus","en":"Jonas","ar":"سُوْرَةُ يُوْنُسَ","ayahs":109,"order":51,"mk":1},{"n":11,"name":"Hud","en":"Hud","ar":"سُوْرَةُ هُوْدٍ","ayahs":123,"order":52,"mk":1},{"n":12,"name":"Yusuf","en":"Joseph","ar":"سُوْرَةُ يُوسُفَ","ayahs":111,"order":53,"mk":1},{"n":13,"name":"Ar-Ra'd","en":"The Thunder","ar":"سُوْرَةُ الرَّعْدِ","ayahs":43,"order":96,"mk":0},{"n":14,"name":"Ibrahim","en":"Abraham","ar":"سُوْرَةُ اِبْرَاهِيْمَ","ayahs":52,"order":72,"mk":1},{"n":15,"name":"Al-Hijr","en":"The Rock","ar":"سُوْرَةُ الْحِجْرِ","ayahs":99,"order":54,"mk":1},{"n":16,"name":"An-Nahl","en":"The Bee","ar":"سُوْرَةُ النَّحْلِ","ayahs":128,"order":70,"mk":1},{"n":17,"name":"Al-Israa","en":"The Night Journey","ar":"سُوْرَةُ الإِسۡرَاءِ","ayahs":111,"order":50,"mk":1},{"n":18,"name":"Al-Kahf","en":"The Cave","ar":"سُوْرَةُ الْكَهْفِ","ayahs":110,"order":69,"mk":1},{"n":19,"name":"Maryam","en":"Mary","ar":"سُوْرَةُ مَرْيَمَ","ayahs":98,"order":44,"mk":1},{"n":20,"name":"Taa-Haa","en":"Taa-Haa","ar":"سُوْرَةُ طٰهٰ","ayahs":135,"order":45,"mk":1},{"n":21,"name":"Al-Anbiyaa","en":"The Prophets","ar":"سُوْرَةُ الْاَنْۣبِيَآءِ","ayahs":112,"order":73,"mk":1},{"n":22,"name":"Al-Hajj","en":"The Pilgrimage","ar":"سُوْرَةُ الْحَجِّ","ayahs":78,"order":103,"mk":0},{"n":23,"name":"Al-Muminoon","en":"The Believers","ar":"سُوْرَةُ الْمُؤْمِنُوْنَ","ayahs":118,"order":74,"mk":1},{"n":24,"name":"An-Noor","en":"The Light","ar":"سُوْرَةُ النُّوْرِ","ayahs":64,"order":102,"mk":0},{"n":25,"name":"Al-Furqaan","en":"The Criterion","ar":"سُوْرَةُ الْفُرْقَانِ","ayahs":77,"order":42,"mk":1},{"n":26,"name":"Ash-Shu'araa","en":"The Poets","ar":"سُوْرَةُ الشُّعَرَآءِ","ayahs":227,"order":47,"mk":1},{"n":27,"name":"An-Naml","en":"The Ant","ar":"سُوْرَةُ النَّمْلِ","ayahs":93,"order":48,"mk":1},{"n":28,"name":"Al-Qasas","en":"The Stories","ar":"سُوْرَةُ الْقَصَصِ","ayahs":88,"order":49,"mk":1},{"n":29,"name":"Al-Ankaboot","en":"The Spider","ar":"سُوْرَةُ الْعَنْكَبُوْتِ","ayahs":69,"order":85,"mk":1},{"n":30,"name":"Ar-Room","en":"The Romans","ar":"سُوْرَةُ الرُّوْمِ","ayahs":60,"order":84,"mk":1},{"n":31,"name":"Luqman","en":"Luqman","ar":"سُوْرَةُ لُقْمَانَ","ayahs":34,"order":57,"mk":1},{"n":32,"name":"As-Sajda","en":"The Prostration","ar":"سُوْرَةُ السَّجْدَةِ","ayahs":30,"order":75,"mk":1},{"n":33,"name":"Al-Ahzaab","en":"The Clans","ar":"سُوْرَةُ الْاَحْزَابِ","ayahs":73,"order":90,"mk":0},{"n":34,"name":"Saba","en":"Sheba","ar":"سُوْرَةُ سَبَاٍ","ayahs":54,"order":58,"mk":1},{"n":35,"name":"Faatir","en":"The Originator","ar":"سُوْرَةُ فَاطِرٍ","ayahs":45,"order":43,"mk":1},{"n":36,"name":"Yaseen","en":"Yaseen","ar":"سُوْرَةُ يٰسٓ","ayahs":83,"order":41,"mk":1},{"n":37,"name":"As-Saaffaat","en":"Those drawn up in Ranks","ar":"سُوْرَةُ الصَّافَّاتِ","ayahs":182,"order":56,"mk":1},{"n":38,"name":"Saad","en":"The letter Saad","ar":"سُوْرَةُ صٓ","ayahs":88,"order":38,"mk":1},{"n":39,"name":"Az-Zumar","en":"The Groups","ar":"سُوْرَةُ الزُّمَرِ","ayahs":75,"order":59,"mk":1},{"n":40,"name":"Ghafir","en":"The Forgiver","ar":"سُوْرَةُ الْمُؤْمِنِ","ayahs":85,"order":60,"mk":1},{"n":41,"name":"Fussilat","en":"Explained in detail","ar":"سُوْرَةُ فُصِّلَتۡ","ayahs":54,"order":61,"mk":1},{"n":42,"name":"Ash-Shura","en":"Consultation","ar":"سُوْرَةُ الشُّوْرٰي","ayahs":53,"order":62,"mk":1},{"n":43,"name":"Az-Zukhruf","en":"Ornaments of gold","ar":"سُوْرَةُ الزُّخْرُفِ","ayahs":89,"order":63,"mk":1},{"n":44,"name":"Ad-Dukhaan","en":"The Smoke","ar":"سُوْرَةُ الدُّخَانِ","ayahs":59,"order":64,"mk":1},{"n":45,"name":"Al-Jaathiya","en":"Crouching","ar":"سُوْرَةُ الْجَاثِيَةِ","ayahs":37,"order":65,"mk":1},{"n":46,"name":"Al-Ahqaf","en":"The Dunes","ar":"سُوْرَةُ الْاَحْقَافِ","ayahs":35,"order":66,"mk":1},{"n":47,"name":"Muhammad","en":"Muhammad","ar":"سُوْرَةُ مُحَمَّدٍ","ayahs":38,"order":95,"mk":0},{"n":48,"name":"Al-Fath","en":"The Victory","ar":"سُوْرَةُ الْفَتْحِ","ayahs":29,"order":111,"mk":0},{"n":49,"name":"Al-Hujuraat","en":"The Inner Apartments","ar":"سُوْرَةُ الْحُجُراتِ","ayahs":18,"order":106,"mk":0},{"n":50,"name":"Qaaf","en":"The letter Qaaf","ar":"سُوْرَةُ قٓ","ayahs":45,"order":34,"mk":1},{"n":51,"name":"Adh-Dhaariyat","en":"The Winnowing Winds","ar":"سُوْرَةُ الذَّارِياتِ","ayahs":60,"order":67,"mk":1},{"n":52,"name":"At-Tur","en":"The Mount","ar":"سُوْرَةُ الطُّوْرِ","ayahs":49,"order":76,"mk":1},{"n":53,"name":"An-Najm","en":"The Star","ar":"سُوْرَةُ النَّجْمِ","ayahs":62,"order":23,"mk":1},{"n":54,"name":"Al-Qamar","en":"The Moon","ar":"سُوْرَةُ الْقَمَرِ","ayahs":55,"order":37,"mk":1},{"n":55,"name":"Ar-Rahmaan","en":"The Beneficent","ar":"سُوْرَةُ الرَّحْمٰنِ","ayahs":78,"order":97,"mk":0},{"n":56,"name":"Al-Waaqia","en":"The Inevitable","ar":"سُوْرَةُ الْوَاقِعَةِ","ayahs":96,"order":46,"mk":1},{"n":57,"name":"Al-Hadid","en":"The Iron","ar":"سُوْرَةُ الْحَدِيْدِ","ayahs":29,"order":94,"mk":0},{"n":58,"name":"Al-Mujaadila","en":"The Pleading Woman","ar":"سُوْرَةُ الْمُجَادَلَةِ","ayahs":22,"order":105,"mk":0},{"n":59,"name":"Al-Hashr","en":"The Exile","ar":"سُوْرَةُ الْحَشْرِ","ayahs":24,"order":101,"mk":0},{"n":60,"name":"Al-Mumtahana","en":"She that is to be examined","ar":"سُوْرَةُ الْمُمْتَحِنَةِ","ayahs":13,"order":91,"mk":0},{"n":61,"name":"As-Saff","en":"The Ranks","ar":"سُوْرَةُ الصَّفِّ","ayahs":14,"order":109,"mk":0},{"n":62,"name":"Al-Jumu'a","en":"Friday","ar":"سُوْرَةُ الْجُمُعَةِ","ayahs":11,"order":110,"mk":0},{"n":63,"name":"Al-Munaafiqoon","en":"The Hypocrites","ar":"سُوْرَةُ الْمُنَافِقُوْنَ","ayahs":11,"order":104,"mk":0},{"n":64,"name":"At-Taghaabun","en":"Mutual Disillusion","ar":"سُوْرَةُ التَّغَابُنِ","ayahs":18,"order":108,"mk":0},{"n":65,"name":"At-Talaaq","en":"Divorce","ar":"سُوْرَةُ الطَّلَاقِ","ayahs":12,"order":99,"mk":0},{"n":66,"name":"At-Tahrim","en":"The Prohibition","ar":"سُوْرَةُ التَّحْرِيْمِ","ayahs":12,"order":107,"mk":0},{"n":67,"name":"Al-Mulk","en":"The Sovereignty","ar":"سُوْرَةُ الْمُلْكِ","ayahs":30,"order":77,"mk":1},{"n":68,"name":"Al-Qalam","en":"The Pen","ar":"سُوْرَةُ الْقَلَمِ","ayahs":52,"order":2,"mk":1},{"n":69,"name":"Al-Haaqqa","en":"The Reality","ar":"سُوْرَةُ الْحَآقَّةِ","ayahs":52,"order":78,"mk":1},{"n":70,"name":"Al-Ma'aarij","en":"The Ascending Stairways","ar":"سُوْرَةُ الْمَعَارِجِ","ayahs":44,"order":79,"mk":1},{"n":71,"name":"Nooh","en":"Noah","ar":"سُوْرَةُ نُوْحٍ","ayahs":28,"order":71,"mk":1},{"n":72,"name":"Al-Jinn","en":"The Jinn","ar":"سُوْرَةُ الْجِنِّ","ayahs":28,"order":40,"mk":1},{"n":73,"name":"Al-Muzzammil","en":"The Enshrouded One","ar":"سُوْرَةُ الْمُزَّمِّلِ","ayahs":20,"order":3,"mk":1},{"n":74,"name":"Al-Muddaththir","en":"The Cloaked One","ar":"سُوْرَةُ الْمُدَّثِّرِ","ayahs":56,"order":4,"mk":1},{"n":75,"name":"Al-Qiyaama","en":"The Resurrection","ar":"سُوْرَةُ الْقِيَامَةِ","ayahs":40,"order":31,"mk":1},{"n":76,"name":"Al-Insaan","en":"Man","ar":"سُوْرَةُ الدَّهْرِ","ayahs":31,"order":98,"mk":0},{"n":77,"name":"Al-Mursalaat","en":"The Emissaries","ar":"سُوْرَةُ الْمُرْسَلَاتِ","ayahs":50,"order":33,"mk":1},{"n":78,"name":"An-Naba","en":"The Announcement","ar":"سُوْرَةُ النَّبَاِ","ayahs":40,"order":80,"mk":1},{"n":79,"name":"An-Naazi'aat","en":"Those who drag forth","ar":"سُوْرَةُ النَّازِعَاتِ","ayahs":46,"order":81,"mk":1},{"n":80,"name":"Abasa","en":"He frowned","ar":"سُوْرَةُ عَبَسَ","ayahs":42,"order":24,"mk":1},{"n":81,"name":"At-Takwir","en":"The Overthrowing","ar":"سُوْرَةُ التَّكْوِيْرِ","ayahs":29,"order":7,"mk":1},{"n":82,"name":"Al-Infitaar","en":"The Cleaving","ar":"سُوْرَةُ الْاِنْفِطَارِ","ayahs":19,"order":82,"mk":1},{"n":83,"name":"Al-Mutaffifin","en":"Defrauding","ar":"سُوْرَةُ المُطَفِّفِيْنَ","ayahs":36,"order":86,"mk":1},{"n":84,"name":"Al-Inshiqaaq","en":"The Splitting Open","ar":"سُوْرَةُ الاِنْشِقَاقِ","ayahs":25,"order":83,"mk":1},{"n":85,"name":"Al-Burooj","en":"The Constellations","ar":"سُوْرَةُ الْبُرُوْجِ","ayahs":22,"order":27,"mk":1},{"n":86,"name":"At-Taariq","en":"The Morning Star","ar":"سُوْرَةُ الطَّارِقِ","ayahs":17,"order":36,"mk":1},{"n":87,"name":"Al-A'laa","en":"The Most High","ar":"سُوْرَةُ الْاَعْلٰي","ayahs":19,"order":8,"mk":1},{"n":88,"name":"Al-Ghaashiya","en":"The Overwhelming","ar":"سُوْرَةُ الْغَاشِيَةِ","ayahs":26,"order":68,"mk":1},{"n":89,"name":"Al-Fajr","en":"The Dawn","ar":"سُوْرَةُ الْفَجْرِ","ayahs":30,"order":10,"mk":1},{"n":90,"name":"Al-Balad","en":"The City","ar":"سُوْرَةُ الْبَلَدِ","ayahs":20,"order":35,"mk":1},{"n":91,"name":"Ash-Shams","en":"The Sun","ar":"سُوْرَةُ الشَّمْسِ","ayahs":15,"order":26,"mk":1},{"n":92,"name":"Al-Lail","en":"The Night","ar":"سُوْرَةُ الَّيْلِ","ayahs":21,"order":9,"mk":1},{"n":93,"name":"Ad-Dhuhaa","en":"The Morning Hours","ar":"سُوْرَةُ الضُّحٰي","ayahs":11,"order":11,"mk":1},{"n":94,"name":"Ash-Sharh","en":"The Consolation","ar":"سُوْرَةُ الشَّرْحِ","ayahs":8,"order":12,"mk":1},{"n":95,"name":"At-Tin","en":"The Fig","ar":"سُوْرَةُ التِّيْنِ","ayahs":8,"order":28,"mk":1},{"n":96,"name":"Al-Alaq","en":"The Clot","ar":"سُوْرَةُ الْعَلَقِ","ayahs":19,"order":1,"mk":1},{"n":97,"name":"Al-Qadr","en":"The Power, Fate","ar":"سُوْرَةُ الْقَدْرِ","ayahs":5,"order":25,"mk":1},{"n":98,"name":"Al-Bayyina","en":"The Evidence","ar":"سُوْرَةُ الْبَيِّنَةِ","ayahs":8,"order":100,"mk":0},{"n":99,"name":"Az-Zalzala","en":"The Earthquake","ar":"سُوْرَةُ الزِّلْزَالِ","ayahs":8,"order":93,"mk":0},{"n":100,"name":"Al-Aadiyaat","en":"The Chargers","ar":"سُوْرَةُ العٰدِيٰتِ","ayahs":11,"order":14,"mk":1},{"n":101,"name":"Al-Qaari'a","en":"The Calamity","ar":"سُوْرَةُ الْقَارِعَةِ","ayahs":11,"order":30,"mk":1},{"n":102,"name":"At-Takaathur","en":"Competition","ar":"سُوْرَةُ التَّكَاثُرِ","ayahs":8,"order":16,"mk":1},{"n":103,"name":"Al-Asr","en":"The Declining Day, Epoch","ar":"سُوْرَةُ الْعَصْرِ","ayahs":3,"order":13,"mk":1},{"n":104,"name":"Al-Humaza","en":"The Traducer","ar":"سُوْرَةُ الْهُمَزَةِ","ayahs":9,"order":32,"mk":1},{"n":105,"name":"Al-Fil","en":"The Elephant","ar":"سُوْرَةُ الْفِيْلِ","ayahs":5,"order":19,"mk":1},{"n":106,"name":"Quraish","en":"Quraysh","ar":"سُوْرَةُ قُرَيْشٍ","ayahs":4,"order":29,"mk":1},{"n":107,"name":"Al-Maa'un","en":"Almsgiving","ar":"سُوْرَةُ الْمَاعُوْنِ","ayahs":7,"order":17,"mk":1},{"n":108,"name":"Al-Kawthar","en":"Abundance","ar":"سُوْرَةُ الْكَوْثَرِ","ayahs":3,"order":15,"mk":1},{"n":109,"name":"Al-Kaafiroon","en":"The Disbelievers","ar":"سُوْرَةُ الْكَافِرُوْنَ","ayahs":6,"order":18,"mk":1},{"n":110,"name":"An-Nasr","en":"Divine Support","ar":"سُوْرَةُ النَّصْرِ","ayahs":3,"order":114,"mk":0},{"n":111,"name":"Al-Masad","en":"The Palm Fibre","ar":"سُوْرَةُ المَسَدِ","ayahs":5,"order":6,"mk":1},{"n":112,"name":"Al-Ikhlaas","en":"Sincerity","ar":"سُوْرَةُ الْاِخْلَاصِ","ayahs":4,"order":22,"mk":1},{"n":113,"name":"Al-Falaq","en":"The Dawn","ar":"سُوْرَةُ الْفَلَقِ","ayahs":5,"order":20,"mk":1},{"n":114,"name":"An-Naas","en":"Mankind","ar":"سُوْرَةُ النَّاسِ","ayahs":6,"order":21,"mk":1}],"topics":["Patience","Prayer","Charity","Fasting","Pilgrimage","Mercy","Forgiveness","Gratitude","Trust in Allah","Remembrance","Guidance","Paradise","Hellfire","Day of Judgement","Resurrection","Creation","Heavens and earth","Rain and water","Night and day","Angels","Jinn and Satan","Moses","Abraham","Jesus and Mary","Noah","Joseph","Adam","David and Solomon","Pharaoh","Children of Israel","Muhammad","The Quran","Previous scriptures","Justice","Family","Marriage and divorce","Wealth","Fighting","Hypocrites","Disbelief","Faith","Oneness of Allah","Knowledge","Signs","Death","Food and provision","Animals","Sea and ships"]};
+const S = META.surahs, T = META.topics;
+let V = [], P = [], C = [];
+let tf = d3.zoomIdentity, base = 1, W = 0, H = 0, ext = 1;
+let sel = -1, links = [], glow = null, lineMode = 'w', colMode = 'm', queued = false;
+const cv = document.getElementById('sky'), ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+const $ = id => document.getElementById(id);
+const probe = document.createElement('span'); probe.style.display='none'; document.body.appendChild(probe);
+const css = n => {probe.style.color = `var(${n})`; return getComputedStyle(probe).color;};
+let col = {};
+function readColours(){col = {mk:css('--mk'),md:css('--md'),link:css('--link'),glow:css('--glow'),ink:css('--ink'),soft:css('--soft'),bg:css('--bg')};}
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const juzCol = j => `hsl(${(j*37)%360} 58% 46%)`;
+
+function layout(){
+  let th = 3, b = 11, prev = 0, start = 0;
+  S.forEach((s,i)=>{
+    const cr = 3 + Math.sqrt(s.ayahs)*1.55;
+    if(i>0) th += (prev+cr+3)/(b*th);
+    const R = b*th, cx = R*Math.cos(th), cy = R*Math.sin(th);
+    C.push({cx,cy,cr,start}); prev = cr;
+    for(let k=0;k<s.ayahs;k++){const rr=cr*Math.sqrt((k+.5)/s.ayahs), an=k*2.39996+i; P.push({x:cx+rr*Math.cos(an),y:cy+rr*Math.sin(an)});}
+    start += s.ayahs;
+  });
+  P.forEach(p=>{ext=Math.max(ext,Math.abs(p.x),Math.abs(p.y));});
+}
+function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;base=Math.min(W,H)/(2*ext+24);}
+const sx = p => tf.applyX(W/2+p.x*base), sy = p => tf.applyY(H/2+p.y*base);
+let loop2On = false, dirty = true, last2 = 0;
+function req(){if(view3){if(!looping){looping=true;requestAnimationFrame(loop3);}return;}
+  if(!RM.matches){dirty = true; if(!loop2On){loop2On = true; requestAnimationFrame(loop2);} return;}
+  if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw();});}}
+function loop2(now){if(view3 || document.hidden){loop2On = false; return;} if(dirty || now-last2 >= 33){dirty = false; last2 = now; draw();} requestAnimationFrame(loop2);}
+const ordCol2 = i => `hsl(${Math.round(i/6236*60)*5} 65% 44%)`;
+
+// ---------- Diamond & ruby sparkle: cut-gem sprites, twinkle, white glints ----------
+const TWP = new Float32Array(6300), TWS = new Float32Array(6300);
+for(let i=0;i<6300;i++){TWP[i] = Math.random()*6.283; TWS[i] = .0006 + Math.random()*.0018;} // own phase and speed per star
+const tw = (i,t) => RM.matches ? 1 : .6 + .4*Math.sin(t*TWS[i] + TWP[i]);
+const RUBY = '#c4162f', GEMS = new Map();
+function gem(c){ // a small cut diamond: crown above the girdle, pointed pavilion below
+  let s = GEMS.get(c); if(s) return s;
+  s = document.createElement('canvas'); s.width = s.height = 32; const g = s.getContext('2d');
+  const outline = () => {g.beginPath(); g.moveTo(16,1); g.lineTo(29,12); g.lineTo(16,31); g.lineTo(3,12); g.closePath();};
+  outline(); g.fillStyle = c; g.fill();
+  g.save(); outline(); g.clip();
+  const lg = g.createLinearGradient(0,0,0,32); lg.addColorStop(0,'rgba(255,255,255,.6)'); lg.addColorStop(.38,'rgba(255,255,255,0)'); lg.addColorStop(1,'rgba(0,0,0,.38)');
+  g.fillStyle = lg; g.fillRect(0,0,32,32);
+  g.fillStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.moveTo(3,12); g.lineTo(10,12); g.lineTo(16,31); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(22,12); g.lineTo(29,12); g.lineTo(16,31); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.beginPath();
+  g.moveTo(3,12); g.lineTo(29,12); g.moveTo(10,12); g.lineTo(16,1); g.lineTo(22,12); g.moveTo(10,12); g.lineTo(16,31); g.lineTo(22,12); g.stroke();
+  g.restore();
+  outline(); g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; g.stroke();
+  GEMS.set(c, s); return s;
+}
+const RGLOW = (()=>{const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d');
+  const gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,40,70,.9)'); gr.addColorStop(.35,'rgba(230,20,50,.35)'); gr.addColorStop(1,'rgba(200,0,40,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64); return s;})();
+const GLINT = (()=>{const s = document.createElement('canvas'); s.width = s.height = 48; const g = s.getContext('2d');
+  const gr = g.createRadialGradient(24,24,0,24,24,13); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0,0,48,48);
+  g.shadowColor = 'rgba(140,100,20,.6)'; g.shadowBlur = 3; g.fillStyle = '#fff'; g.beginPath(); // 4-point star
+  g.moveTo(24,1); g.quadraticCurveTo(25.5,22.5,47,24); g.quadraticCurveTo(25.5,25.5,24,47); g.quadraticCurveTo(22.5,25.5,1,24); g.quadraticCurveTo(22.5,22.5,24,1); g.fill();
+  return s;})();
+const glints = []; let lastGlint = 0;
+function drawGlints(now, at){ // at(i) -> [x, y, size] or null when the star is hidden
+  if(RM.matches || !V.length) return;
+  if(now-lastGlint > 240 && glints.length < 6){
+    lastGlint = now;
+    for(let k=0;k<10;k++){const i = Math.floor(Math.random()*V.length); if(at(i)){glints.push({i, t0:now}); break;}}
+  }
+  for(let k=glints.length-1;k>=0;k--){
+    const gl = glints[k], u = (now-gl.t0)/900; if(u>=1 || u<0){glints.splice(k,1); continue;}
+    const p = at(gl.i); if(!p) continue;
+    const a = Math.sin(u*Math.PI), sz = p[2]*(.4+.6*a);
+    ctx.globalAlpha = a; ctx.save(); ctx.translate(p[0],p[1]); ctx.rotate(u*.7); ctx.drawImage(GLINT,-sz/2,-sz/2,sz,sz); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+const pulse = t => RM.matches ? .45 : .3 + .25*Math.sin(t*.0045);
+
+// ---------- 3D sphere view ----------
+// Every verse sits on a sphere in Quran order: Al-Fatiha at the top pole, An-Nas at the bottom.
+// Search matches (or a tapped verse's topic) lift off the sphere into orbiting rings.
+let view3 = false, looping = false, rotY = .6, rotX = .28, k3 = 1, lastT = d3.zoomIdentity, tf2 = d3.zoomIdentity;
+let idleAt = 0, flyRot = null, fr = null, lastNow = 0, ringPhase = 0, lift = 1, ringGlow = null;
+const N3 = [], ringOf = new Map(), SPR = new Map();
+let PX = null, PY = null, PZ = null;
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const C3 = {mk:'#41d1ad', md:'#f2b84b', ruby:'#ff4d6a', link:'#bdb6ff', text:'#dfe4f7'};
+function layout3(){
+  const N = P.length, ga = Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<N;i++){const y=1-2*(i+.5)/N, r=Math.sqrt(1-y*y), a=i*ga; N3.push([r*Math.cos(a), y, r*Math.sin(a)]);}
+  PX = new Float32Array(N); PY = new Float32Array(N); PZ = new Float32Array(N);
+}
+function col3(i){
+  const v = V[i];
+  if(colMode==='j') return `hsl(${(v[2]*37)%360} 75% 62%)`;
+  if(colMode==='o') return `hsl(${Math.round(i/V.length*60)*5} 85% 64%)`;
+  return S[v[0]-1].mk ? C3.mk : C3.md;
+}
+function spr(c){
+  let s = SPR.get(c); if(s) return s;
+  s = document.createElement('canvas'); s.width = s.height = 32; const g = s.getContext('2d');
+  const gr = g.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,c); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.globalAlpha = .5; g.fillStyle = gr; g.fillRect(0,0,32,32);
+  g.globalAlpha = 1; g.fillStyle = c; g.beginPath(); g.arc(16,16,4.6,0,6.283); g.fill();
+  g.globalAlpha = .75; g.fillStyle = '#fff'; g.beginPath(); g.arc(16,16,1.6,0,6.283); g.fill();
+  SPR.set(c, s); return s;
+}
+function rot(x,y,z){
+  const cy=Math.cos(rotY), sy=Math.sin(rotY), cx=Math.cos(rotX), sx=Math.sin(rotX);
+  const x1=x*cy+z*sy, z1=-x*sy+z*cy;
+  return [x1, y*cx-z1*sx, y*sx+z1*cx];
+}
+function ringPos(r, th){ // a tilted ring around the sphere, radius grows for each extra ring
+  const R = 1.42 + r*.2, tx = .32 + r*.22, tz = -.35 + r*.42;
+  let x = R*Math.cos(th), y = 0, z = R*Math.sin(th);
+  let y1 = y*Math.cos(tx) - z*Math.sin(tx), z1 = y*Math.sin(tx) + z*Math.cos(tx);
+  return [x*Math.cos(tz) - y1*Math.sin(tz), x*Math.sin(tz) + y1*Math.cos(tz), z1];
+}
+function setRings(){
+  ringOf.clear(); ringGlow = glow;
+  if(!glow || !glow.size){lift = 1; return;}
+  const ids = [...glow].sort((a,b)=>a-b), n = ids.length, nr = Math.min(3, Math.ceil(n/320));
+  ids.forEach((j,r)=>{const ring = Math.floor(r*nr/n), lo = Math.ceil(ring*n/nr), hi = Math.ceil((ring+1)*n/nr);
+    ringOf.set(j, [ring, (r-lo)/(hi-lo)*6.283]);});
+  lift = RM.matches ? 1 : 0;
+}
+function frameTarget(){
+  const wide = innerWidth>=900, open = $('card').classList.contains('open');
+  return {ox: open&&wide ? (W-420)/2 : W/2, oy: open&&!wide ? H*.24 : H/2, sc: open&&!wide ? .55 : 1};
+}
+function draw3(now){
+  const dt = Math.min(64, lastNow ? now-lastNow : 16); lastNow = now;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  if(!V.length) return false;
+  if(glow !== ringGlow) setRings();
+  const still = RM.matches, ft = frameTarget(); let moving = false;
+  if(!fr) fr = {...ft};
+  for(const k of ['ox','oy','sc']){const d = ft[k]-fr[k]; if(Math.abs(d) > .002*(k==='sc'?1:100) && !still){fr[k] += d*.14; moving = true;} else fr[k] = ft[k];}
+  if(flyRot){
+    const dy = flyRot.y-rotY, dx = flyRot.x-rotX;
+    if(still || (Math.abs(dy)<.002 && Math.abs(dx)<.002)){rotY = flyRot.y; rotX = flyRot.x; flyRot = null;}
+    else{rotY += dy*.12; rotX += dx*.12; moving = true;}
+  } else if(!still && sel<0 && !replay && now-idleAt > 2500){rotY += dt*.00013; moving = true;}
+  if(lift < 1){lift = Math.min(1, lift + dt/900); moving = true;}
+  if(ringOf.size && !still && sel<0){ringPhase += dt*.00022; moving = true;}
+  if(!still) moving = true; // twinkle
+
+  const Rp = Math.min(W,H)*.27*k3*fr.sc, ox = fr.ox, oy = fr.oy, D = 3.6;
+  // night window behind the sphere, fading softly into the paper-white page
+  const wr = Rp*2.25, g = ctx.createRadialGradient(ox,oy,Rp*.3,ox,oy,wr);
+  g.addColorStop(0,'#17204a'); g.addColorStop(.5,'#0f1535'); g.addColorStop(.78,'rgba(15,21,53,.92)'); g.addColorStop(1,'rgba(15,21,53,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox,oy,wr,0,6.283); ctx.fill();
+
+  const ease = lift*lift*(3-2*lift);
+  const proj = (x,y,z) => {const [a,b,c] = rot(x,y,z), s = D/(D-c); return [ox+a*Rp*s, oy-b*Rp*s, c, s];};
+  // faint orbit guide, like the reel's rings
+  ctx.strokeStyle = 'rgba(200,210,255,.13)'; ctx.lineWidth = 1;
+  const nr = ringOf.size ? Math.min(3, Math.ceil(ringOf.size/320)) : 1;
+  for(let r=0;r<nr;r++){ctx.beginPath(); for(let s=0;s<=96;s++){const q = ringPos(r, s/96*6.283), [x,y] = proj(q[0],q[1],q[2]); s?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke();}
+
+  for(let i=0;i<V.length;i++){
+    let [x,y,z] = N3[i]; const ro = ringOf.get(i);
+    if(ro){const q = ringPos(ro[0], ro[1]+ringPhase); x += (q[0]-x)*ease; y += (q[1]-y)*ease; z += (q[2]-z)*ease;}
+    const [a,b,c,s] = proj(x,y,z); PX[i] = a; PY[i] = b; PZ[i] = c;
+  }
+  const dim = glow || sel>=0, ls = new Set(links), zk = Math.sqrt(k3)*fr.sc, rs3 = rpState();
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i=0;i<V.length;i++){
+    const x = PX[i], y = PY[i]; if(x<-20||y<-20||x>W+20||y>H+20) continue;
+    const dn = Math.max(0, Math.min(1, (PZ[i]+1.6)/3.2)), hot = i===sel || ls.has(i), gl = glow && glow.has(i);
+    let a = .18 + .82*dn; if(dim && !hot && !gl) a *= .22;
+    let sz = (5 + 5*dn) * zk * (hot ? 2.2 : gl ? 1.6 : 1);
+    if(mySky && !seen[i]) a *= .06;
+    if(rs3){const st = rpDim(i,rs3); if(!st) a *= .06; else if(st===2){a = 1; sz *= 1.5; ctx.globalAlpha = Math.min(.35, 6/S[V[i][0]-1].ayahs + .06); ctx.drawImage(GGLOW, x-sz, y-sz, sz*2, sz*2);}}
+    if(hot || gl){ctx.globalAlpha = a*pulse(now)*1.6; ctx.drawImage(RGLOW, x-sz*1.4, y-sz*1.4, sz*2.8, sz*2.8); ctx.globalAlpha = a; ctx.drawImage(spr(C3.ruby), x-sz/2, y-sz/2, sz, sz); continue;}
+    ctx.globalAlpha = a * tw(i,now); ctx.drawImage(spr(col3(i)), x-sz/2, y-sz/2, sz, sz);
+  }
+  if(!dim) drawGlints(now, i=>PZ[i] > .35 && !ringOf.has(i) && !(rs3 && !rpDim(i,rs3)) && !(mySky && !seen[i]) ? [PX[i], PY[i], 26*zk] : null);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  drawThread(i=>PX[i], i=>PY[i], C3.link);
+  drawTree(i=>PX[i], i=>PY[i], C3.link);
+  if(sel>=0){
+    ctx.strokeStyle = C3.link; ctx.lineWidth = 1.3; ctx.globalAlpha = .8;
+    links.forEach(j=>{ctx.beginPath(); ctx.moveTo(PX[sel],PY[sel]); ctx.lineTo(PX[j],PY[j]); ctx.stroke();});
+    ctx.globalAlpha = 1;
+    [sel,...links].forEach((i,n)=>{ctx.strokeStyle = n ? C3.link : '#fff'; ctx.lineWidth = n ? 1 : 2; ctx.beginPath(); ctx.arc(PX[i],PY[i],(n?6:9)*zk,0,6.283); ctx.stroke();});
+  }
+  // pole labels: the Quran runs from top to bottom
+  ctx.font = '500 12px "Noto Sans",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C3.text;
+  [[1.13,'1 · Al-Fatiha'],[-1.13,'114 · An-Nas']].forEach(([yy,t])=>{const [x,y,z] = proj(0,yy,0); ctx.globalAlpha = .45 + .4*Math.max(0,Math.min(1,(z+1)/2)); ctx.fillText(t, x, y + (yy>0?-6:16));});
+  ctx.globalAlpha = 1;
+  if(drawRace(i=>PX[i], i=>PY[i], true)) moving = true;
+  if(drawReplay(i=>PX[i], i=>PY[i], true)) moving = true;
+  return moving;
+}
+function loop3(now){looping = false; if(!view3) return; if(draw3(now) && !document.hidden){looping = true; requestAnimationFrame(loop3);}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastNow = 0; req();}});
+function flyTo3(i){
+  if(ringOf.has(i)){req(); return;}            // verses on a ring stay where they orbit
+  const [x,y,z] = N3[i], rho = Math.hypot(x,z), ty = Math.atan2(-x,z), tx = Math.atan2(y,rho);
+  let d = (ty-rotY) % 6.283; if(d > 3.1416) d -= 6.283; if(d < -3.1416) d += 6.283;
+  flyRot = {y: rotY+d, x: Math.max(-1.4, Math.min(1.4, tx))}; req();
+}
+function pick3(mx,my){
+  let best = -1, bs = 1e9;
+  for(let i=0;i<V.length;i++){const d = (PX[i]-mx)**2 + (PY[i]-my)**2; if(d > 22*22) continue; const sc = d - PZ[i]*140; if(sc < bs){bs = sc; best = i;}}
+  return best;
+}
+function setView(on){
+  if(on === view3) return;
+  if(on){tf2 = tf; view3 = true; zoom.scaleExtent([.6,5]); fr = null; lastNow = 0; d3.select(cv).call(zoom.transform, d3.zoomIdentity.scale(k3));}
+  else{view3 = false; zoom.scaleExtent([.6,40]); d3.select(cv).call(zoom.transform, tf2);}
+  setOn(['v2','v3'], on ? 'v3' : 'v2');
+  $('hint').textContent = on ? 'Drag to spin · tap any dot · scroll to zoom' : 'Tap any star · pinch or scroll to zoom';
+  cv.setAttribute('aria-label', on ? 'Sphere of all Quran verses, Al-Fatiha at the top, An-Nas at the bottom; search matches orbit in rings' : 'Galaxy of all Quran verses, one star per ayah, grouped by surah along a spiral');
+  try{localStorage.setItem('qg-view', on ? '3' : '2');}catch(e){}
+  legend(); req(); if(sel>=0) flyTo(sel);
+}
+
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  if(!V.length) return;
+  const k = base*tf.k, r = Math.max(.9, 1.15*k);
+  if(sel>=0 && links.length){
+    const p = P[sel]; ctx.strokeStyle = col.link; ctx.globalAlpha = .75; ctx.lineWidth = 1.4;
+    links.forEach(j=>{const q=P[j],x1=sx(p),y1=sy(p),x2=sx(q),y2=sy(q),dx=x2-x1,dy=y2-y1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2-dy*.2,(y1+y2)/2+dx*.2,x2,y2);ctx.stroke();});
+  }
+  drawThread(i=>sx(P[i]), i=>sy(P[i]), col.link);
+  drawTree(i=>sx(P[i]), i=>sy(P[i]), col.link);
+  const dim = glow || sel>=0, ls = new Set(links), t = performance.now(), rubies = [], rs = rpState();
+  for(let i=0;i<P.length;i++){
+    const p = P[i], x = sx(p), y = sy(p);
+    if(x<-10||y<-10||x>W+10||y>H+10) continue;
+    const v = V[i], hot = i===sel || ls.has(i), g = glow && glow.has(i);
+    if(hot || g){rubies.push(i); continue;}
+    let rr = r*1.35, am = 1;
+    if(rs){const st = rpDim(i,rs); if(!st) am = .07; else if(st===2){rr *= 1.5; ctx.globalAlpha = .6*(1-rs.frac*.5); ctx.drawImage(GGLOW, x-rr*3, y-rr*3, rr*6, rr*6);}}
+    if(mySky && !seen[i]) am = Math.min(am, .08);
+    ctx.globalAlpha = (dim ? .14 : .95) * tw(i,t) * am;
+    ctx.drawImage(gem(colMode==='j' ? juzCol(v[2]) : colMode==='o' ? ordCol2(i) : (S[v[0]-1].mk ? col.mk : col.md)), x-rr, y-rr, rr*2, rr*2);
+  }
+  const pa = pulse(t);
+  rubies.forEach(i=>{ // ruby gems with a pulsing red glow, drawn on top
+    const x = sx(P[i]), y = sy(P[i]), rr = r*(i===sel || ls.has(i) ? 2.6 : 1.9);
+    ctx.globalAlpha = pa; ctx.drawImage(RGLOW, x-rr*2.6, y-rr*2.6, rr*5.2, rr*5.2);
+    ctx.globalAlpha = 1; ctx.drawImage(gem(RUBY), x-rr, y-rr, rr*2, rr*2);
+  });
+  if(!dim) drawGlints(t, i=>{const x = sx(P[i]), y = sy(P[i]); return x<0||y<0||x>W||y>H||(rs && !rpDim(i,rs))||(mySky && !seen[i]) ? null : [x, y, Math.max(14, r*10)];});
+  ctx.globalAlpha = 1;
+  if(sel>=0){[sel,...links].forEach((i,n)=>{const p=P[i];ctx.strokeStyle=col.link;ctx.lineWidth=n?1:2.2;ctx.beginPath();ctx.arc(sx(p),sy(p),r*2.3+3,0,6.283);ctx.stroke();});}
+  if(k>1.6){
+    ctx.font = `500 ${k>3.2?13:11}px "Noto Sans",sans-serif`; ctx.textAlign='center'; ctx.fillStyle = col.ink;
+    C.forEach((c,i)=>{const x=sx({x:c.cx,y:c.cy}),y=sy({x:c.cx,y:c.cy})-c.cr*base*tf.k-7;if(x<-60||x>W+60||y<-20||y>H+20)return;
+      const t = k>3.2 ? `${i+1}. ${S[i].name}` : (S[i].ayahs>40||k>2.4 ? String(i+1) : '');
+      if(t){ctx.globalAlpha=.8;ctx.fillText(t,x,y);}});
+    ctx.globalAlpha=1;
+  }
+  if(drawRace(i=>sx(P[i]), i=>sy(P[i]), false)) req();
+  if(drawReplay(i=>sx(P[i]), i=>sy(P[i]), false)) req();
+}
+
+function legend(){
+  const L = $('legend');
+  const sw = (c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
+  let h = colMode==='m' ? sw(view3?C3.mk:col.mk,'Makki')+sw(view3?C3.md:col.md,'Madani')
+    : colMode==='j' ? sw('linear-gradient(90deg,hsl(0 58% 46%),hsl(120 58% 46%),hsl(240 58% 46%))','Juz 1–30')
+    : sw('linear-gradient(90deg,hsl(0 70% 50%),hsl(120 70% 45%),hsl(240 70% 55%),hsl(300 70% 50%))','Quran order, 1 → 114');
+  h += `<span><i style="background:${col.link};height:3px;border-radius:2px;vertical-align:3px"></i>${lineMode==='w'?'Similar wording':'Topic thread, in Quran order'}</span>`;
+  if(glow) h += sw(view3?C3.ruby:col.glow, (searchActive ? 'Search match' : 'Same topic') + (view3 ? ', orbiting' : ''));
+  if(replay) h += `<span><i style="background:${view3?C3.md:col.md};height:3px;border-radius:2px;vertical-align:3px"></i>Revelation journey</span>`;
+  if(path) h = sw(view3?RC.b3:RC.b2,'BFS · waves') + sw(view3?RC.d3:RC.d2,'DFS · deep dive') + sw(view3?C3.ruby:col.glow,'Shortest path');
+  L.innerHTML = h;
+}
+
+// Topic mode: ONE thread joins every verse of the topic in Quran order, so it looks the same whichever star you tap.
+let thread = null, threadTopic = -1, threadPick = -1;
+function threadFor(i){
+  const mine = V[i][5]; if(!mine.length) return -1;
+  return mine.includes(threadPick) ? threadPick : mine.slice().sort((a,b)=>tc[a]-tc[b])[0]; // the rarest topic unless the reader picked one
+}
+function drawThread(X, Y, c){
+  if(!thread || thread.length<2) return;
+  ctx.strokeStyle = c; ctx.globalAlpha = .5; ctx.lineWidth = 1.3; ctx.lineJoin = 'round'; ctx.beginPath();
+  thread.forEach((j,k)=>k ? ctx.lineTo(X(j),Y(j)) : ctx.moveTo(X(j),Y(j))); ctx.stroke(); ctx.globalAlpha = 1;
+}
+
+function select(i, fly){
+  path = null; pickFrom = -1; $('pick').style.display = 'none'; stopReplay(); markSeen(i);
+  sel = i; const v = V[i], s = S[v[0]-1];
+  let note = '', list = [], tnav = '';
+  thread = null; threadTopic = -1;
+  if(lineMode==='w'){links = v[6].slice(); list = links; if(!searchActive) glow = null;}
+  else{
+    links = []; threadTopic = threadFor(i);
+    if(threadTopic<0){if(!searchActive) glow = null;}
+    else{
+      thread = tMem[threadTopic]; if(!searchActive) glow = new Set(thread);
+      const k = thread.indexOf(i), n = thread.length;
+      list = thread.slice(Math.max(0,k-5), k+6).filter(j=>j!==i);
+      note = `One thread joins all ${n} verses on ${T[threadTopic]}, in Quran order. This is number ${k+1} of ${n}.`;
+      tnav = `<div class="nav"><button data-go="${thread[k-1]}" ${k>0?'':'disabled'}>← Previous on ${esc(T[threadTopic])}</button><button data-go="${thread[k+1]}" ${k<n-1?'':'disabled'}>Next on ${esc(T[threadTopic])} →</button></div>`;
+    }
+  }
+  const card = $('card');
+  const simList = list.map(j=>`<button data-go="${j}"><b>${V[j][0]}:${V[j][1]}</b>${esc(S[V[j][0]-1].name)} — ${esc(V[j][4].slice(0,90))}${V[j][4].length>90?'…':''}</button>`).join('');
+  card.innerHTML = `<div class="ch"><div><p class="ref">${esc(s.name)} ${v[0]}:${v[1]}</p><div class="meta">${esc(s.en)} · ${s.mk?'Makki':'Madani'} · Juz ${v[2]} · revealed ${ordinal(s.order)}</div></div><button class="x" id="close" aria-label="Close verse card">×</button></div>
+  <div class="arabic" lang="ar">${esc(v[3])}</div><p class="trans">${esc(v[4])}</p><p class="src">Saheeh International</p>
+  ${v[5].length?`<div class="lbl">Topics${lineMode==='t'&&v[5].length>1?' · tap one to follow its thread':''}</div><div class="chips">${v[5].map(t=>`<button data-topic="${esc(T[t])}" aria-pressed="${t===threadTopic}">${esc(T[t])}</button>`).join('')}</div>`:''}
+  ${note?`<p class="none">${esc(note)}</p>`:''}${tnav}
+  <div class="lbl">${lineMode==='w'?'Verses with similar wording':`Nearby on the ${esc(T[threadTopic]||'topic')} thread`}</div>
+  <div class="sim">${simList || `<p class="none">${lineMode==='w'?'No close wording match elsewhere. Try “Topic”.':'No topic tagged for this verse yet.'}</p>`}</div>
+  <div class="nav"><button data-share="${i}">⤴ Share as picture</button><button data-pick="${i}">⚔ Find a path</button></div>
+  ${mySky ? (surahRead(v[0]-1) < s.ayahs ? `<div class="nav"><button data-marksurah="${v[0]-1}">✓ Mark all of ${esc(s.name)} as read</button></div>` : `<p class="none">✓ You have opened every verse of ${esc(s.name)}.</p>`) : ''}
+  <div class="nav"><button data-go="${i-1}" ${i?'':'disabled'}>← Previous</button><button data-go="${i+1}" ${i<V.length-1?'':'disabled'}>Next →</button></div>`;
+  card.classList.add('open'); $('hint').style.opacity = 0;
+  try{history.replaceState(null,'',`#v${v[0]}-${v[1]}`);}catch(e){}
+  legend();
+  if(fly) flyTo(i); else req();
+}
+const ordinal = n => n + (['th','st','nd','rd'][(n%100-20)%10] || ['th','st','nd','rd'][n%100] || 'th');
+function clearSel(){path=null;thread=null;threadTopic=-1;pickFrom=-1;$('pick').style.display='none';sel=-1;links=[];if(!searchActive)glow=null;$('card').classList.remove('open');try{history.replaceState(null,'','#');}catch(e){}legend();req();}
+function flyTo(i){
+  if(view3){flyTo3(i); return;}
+  const p = P[i], k = Math.max(tf.k, 3.5), wide = innerWidth>=900;
+  const cx = wide ? (W-420)/2 : W/2, cy = wide ? H/2 : H*.28;
+  const t = d3.zoomIdentity.translate(cx,cy).scale(k).translate(-(W/2+p.x*base),-(H/2+p.y*base));
+  d3.select(cv).transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:700).call(zoom.transform,t);
+}
+
+// ---------- Verse path race: BFS (waves) vs DFS (deep dive) through shared-wording links ----------
+let path = null, pickFrom = -1, adjW = [], tMem = [], compW = null, bigComp = -1;
+const RC = {b2:'#0f8f78', d2:'#c98612', b3:'#3fe0c0', d3:'#ffc14d'};
+function buildGraph(){
+  const N = V.length; adjW = V.map(()=>[]);
+  V.forEach((v,i)=>v[6].forEach(j=>{if(!adjW[i].includes(j)) adjW[i].push(j); if(!adjW[j].includes(i)) adjW[j].push(i);}));
+  tMem = T.map(()=>[]); V.forEach((v,i)=>v[5].forEach(t=>tMem[t].push(i)));
+  compW = new Int32Array(N).fill(-1); const sizes = [];
+  for(let s=0;s<N;s++){
+    if(compW[s]>=0 || !adjW[s].length) continue;
+    const c = sizes.length, st = [s]; let k = 0; compW[s] = c;
+    while(st.length){const x = st.pop(); k++; for(const y of adjW[x]) if(compW[y]<0){compW[y] = c; st.push(y);}}
+    sizes.push(k);
+  }
+  bigComp = sizes.indexOf(Math.max(...sizes));
+}
+// nodes 0..N-1 are verses; N+t is a "topic hub", used only when no wording chain exists
+// level 0: wording only; 1: + shared topics; 2: + the verse just before/after in the Quran (last resort)
+const nbrs = (x, lv) => {const N = V.length; if(x>=N) return tMem[x-N]; if(!lv) return adjW[x];
+  const r = adjW[x].concat(V[x][5].map(t=>N+t)); if(lv>1){if(x>0) r.push(x-1); if(x<N-1) r.push(x+1);} return r;};
+function runSearchAlgo(a, b, topics, deep){
+  const N = V.length, par = new Map(), order = [];
+  const vp = x => {let p = par.get(x); if(p>=N) p = par.get(p); return p;};
+  if(deep){
+    const st = [[a,-1]], seen = new Set();
+    while(st.length){
+      const [x,p] = st.pop(); if(seen.has(x)) continue; seen.add(x); par.set(x,p);
+      if(x<N) order.push([x, vp(x)]); if(x===b) break;
+      const nb = nbrs(x,topics); for(let k=nb.length-1;k>=0;k--) if(!seen.has(nb[k])) st.push([nb[k],x]);
+    }
+  } else {
+    const q = [a]; let h = 0; par.set(a,-1);
+    while(h<q.length){
+      const x = q[h++]; if(x<N) order.push([x, vp(x)]); if(x===b) break;
+      for(const y of nbrs(x,topics)) if(!par.has(y)){par.set(y,x); q.push(y);}
+    }
+  }
+  const found = order.length>0 && order[order.length-1][0]===b, route = [];
+  if(found){let x = b; while(x!==-1 && x!==undefined){route.push(x); x = par.get(x);} route.reverse();}
+  return {order, route, found, verses: route.filter(x=>x<N)};
+}
+const wordCache = new Map();
+function arWords(i){
+  let w = wordCache.get(i);
+  if(!w){w = V[i][3].split(/\s+/).map(o=>[o, normAr(o).replace(/[^ء-ي]/g,'')]).filter(x=>x[1]); wordCache.set(i,w);}
+  return w;
+}
+function sharedPhrase(i,j){ // longest run of the same Arabic words in both verses
+  const A = arWords(i), B = arWords(j); let best = 0, end = 0, prev = new Array(B.length+1).fill(0);
+  for(let x=0;x<A.length;x++){const cur = new Array(B.length+1).fill(0);
+    for(let y=0;y<B.length;y++) if(A[x][1]===B[y][1]){cur[y+1] = prev[y]+1; if(cur[y+1]>best){best = cur[y+1]; end = x;}}
+    prev = cur;}
+  return best ? A.slice(end-best+1, end+1).map(w=>w[0]).join(' ') : '';
+}
+const vref = i => `${V[i][0]}:${V[i][1]}`;
+function startPath(a, b){
+  if(a===b) return;
+  pickFrom = -1; $('pick').style.display = 'none'; stopReplay();
+  if(searchActive){$('q').value = ''; $('qx').style.display = 'none'; searchActive = false; $('res').style.display = 'none';}
+  let topics = 0, B = runSearchAlgo(a,b,0,false);
+  if(!B.found){topics = 1; B = runSearchAlgo(a,b,1,false);}
+  if(!B.found){topics = 2; B = runSearchAlgo(a,b,2,false);}
+  const Dp = runSearchAlgo(a,b,topics,true), maxLen = Math.max(B.order.length, Dp.order.length);
+  path = {a, b, topics, B, D:Dp, t0:performance.now(), rate: RM.matches ? 1e9 : Math.max(.02, maxLen/6500), done:false, nb:-1, nd:-1};
+  sel = a; links = []; glow = null; thread = null;
+  const card = $('card');
+  card.innerHTML = `<div class="ch"><div><p class="ref">Verse path</p><div class="meta">From ${vref(a)} ${esc(S[V[a][0]-1].name)} to ${vref(b)} ${esc(S[V[b][0]-1].name)}</div></div><button class="x" id="close" aria-label="Close verse path">×</button></div>
+  <div class="race"><div><i style="background:${RC.b2}"></i><span><b>BFS</b> · spreads in waves</span><em id="bn">0</em></div><div><i style="background:${RC.d2}"></i><span><b>DFS</b> · dives deep first</span><em id="dn">0</em></div><p class="none">verses checked</p></div>
+  <p class="verdict" id="verdict">Racing through ${topics ? 'shared wording and topics' : 'shared wording'}…</p><div class="sim" id="steps"></div>
+  <div class="nav"><button data-surprise>Surprise me</button><button data-pick="${b}">New path from ${vref(b)}</button></div>`;
+  card.classList.add('open'); card.scrollTop = 0; $('hint').style.opacity = 0;
+  legend();
+  if(!view3){const wide = innerWidth>=900, k = wide ? .95 : .6, cx = wide ? (W-420)/2 : W/2, cy = wide ? H/2 : H*.24;
+    d3.select(cv).transition().duration(RM.matches?0:700).call(zoom.transform, d3.zoomIdentity.translate(cx,cy).scale(k).translate(-W/2,-H/2));}
+  req();
+}
+function finishPath(){
+  const {B, D, topics, b} = path, nb = B.order.length, nd = D.order.length, vd = $('verdict'), st = $('steps');
+  if(!vd) return;
+  if(!B.found){vd.textContent = `No chain found between ${vref(path.a)} and ${vref(b)}, even through topics. Try another pair.`; return;}
+  const win = nb<nd ? 'BFS wins!' : nd<nb ? 'DFS wins!' : 'A tie!', steps = B.verses.length-1, dsteps = D.verses.length-1;
+  vd.innerHTML = `<b>${win}</b> BFS checked ${nb} verses, DFS checked ${nd}. Shortest path: <b>${steps} step${steps===1?'':'s'}</b>` +
+    (dsteps>steps ? `; DFS's own path took ${dsteps}.` : '.') + (topics ? ` No wording chain exists, so the path also uses shared topics${topics>1?' and neighbouring verses':''}.` : '');
+  let h = '';
+  for(let k=0;k<B.route.length;k++){
+    const x = B.route[k], N = V.length;
+    if(x>=N){h += `<div class="why">↓ both about <b>${esc(T[x-N])}</b></div>`; continue;}
+    if(k>0 && B.route[k-1]<N){const pv = B.route[k-1], ph = adjW[pv].includes(x) ? sharedPhrase(pv, x) : '';
+      h += `<div class="why">↓ ${ph ? `both say <span lang="ar" dir="rtl">${esc(ph)}</span>` : adjW[pv].includes(x) ? 'similar wording' : 'the next verse in the Quran'}</div>`;}
+    h += `<button data-go="${x}"><b>${vref(x)}</b>${esc(S[V[x][0]-1].name)} — ${esc(V[x][4].slice(0,90))}${V[x][4].length>90?'…':''}</button>`;
+  }
+  st.innerHTML = h;
+}
+function drawRace(X, Y, night){ // returns true while the race is still running
+  if(!path) return false;
+  const el = performance.now()-path.t0, cb = night ? RC.b3 : RC.b2, cd = night ? RC.d3 : RC.d2;
+  const nb = Math.min(path.B.order.length, Math.floor(el*path.rate)+1), nd = Math.min(path.D.order.length, Math.floor(el*path.rate)+1);
+  ctx.globalCompositeOperation = night ? 'lighter' : 'source-over';
+  [[path.D.order,nd,cd],[path.B.order,nb,cb]].forEach(([L,n,c])=>{
+    ctx.strokeStyle = c; ctx.lineWidth = 1.2; ctx.globalAlpha = night ? .5 : .55; ctx.beginPath();
+    for(let k=0;k<n;k++){const [v,p] = L[k]; if(p<0 || p===undefined) continue; ctx.moveTo(X(p),Y(p)); ctx.lineTo(X(v),Y(v));}
+    ctx.stroke(); ctx.globalAlpha = 1; ctx.fillStyle = c;
+    if(n<L.length) for(let k=Math.max(0,n-8);k<n;k++){ctx.beginPath(); ctx.arc(X(L[k][0]),Y(L[k][0]),3.2,0,6.283); ctx.fill();}
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  if(nb!==path.nb){path.nb = nb; const e = $('bn'); if(e) e.textContent = nb;}
+  if(nd!==path.nd){path.nd = nd; const e = $('dn'); if(e) e.textContent = nd;}
+  const done = nb>=path.B.order.length && nd>=path.D.order.length;
+  if(done && !path.done){path.done = true; finishPath();}
+  if(path.done && path.B.found){
+    const vs = path.B.verses; ctx.strokeStyle = night ? C3.ruby : col.glow; ctx.lineWidth = 3.2; ctx.lineJoin = 'round';
+    ctx.beginPath(); vs.forEach((v,k)=>k ? ctx.lineTo(X(v),Y(v)) : ctx.moveTo(X(v),Y(v))); ctx.stroke();
+    ctx.fillStyle = night ? C3.ruby : col.glow; vs.forEach(v=>{ctx.beginPath(); ctx.arc(X(v),Y(v),4.5,0,6.283); ctx.fill();});
+  }
+  ctx.font = '600 12px "Noto Sans",sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2;
+  [[path.a,'Start '],[path.b,'Target ']].forEach(([v,t])=>{
+    const x = X(v), y = Y(v); ctx.strokeStyle = night ? '#fff' : col.ink; ctx.beginPath(); ctx.arc(x,y,9,0,6.283); ctx.stroke();
+    ctx.fillStyle = night ? '#fff' : col.ink; ctx.fillText(t+vref(v), x, y-14);
+  });
+  return !done;
+}
+function surprise(){
+  if(bigComp<0) return;
+  const pool = []; for(let i=0;i<V.length;i++) if(compW[i]===bigComp) pool.push(i);
+  for(let tries=0;tries<30;tries++){
+    const a = pool[Math.floor(Math.random()*pool.length)], dist = new Map([[a,0]]), q = [a]; let h = 0;
+    while(h<q.length){const x = q[h++]; for(const y of adjW[x]) if(!dist.has(y)){dist.set(y, dist.get(x)+1); q.push(y);}}
+    const far = q.filter(x=>dist.get(x)>=4 && dist.get(x)<=8);
+    if(far.length){startPath(a, far[Math.floor(Math.random()*far.length)]); return;}
+  }
+}
+function startPick(from){
+  pickFrom = from; const p = $('pick');
+  p.querySelector('span').textContent = `Path from ${vref(from)}: now tap the target verse, or search its reference (e.g. 40:65)`;
+  p.style.display = 'flex';
+}
+$('pickx').onclick = ()=>{pickFrom = -1; $('pick').style.display = 'none';};
+$('pathBtn').onclick = ()=>{ if(sel>=0 && !path) startPick(sel); else surprise(); };
+
+// ---------- Replay revelation: surahs light up in revelation order, from Al-Alaq onward ----------
+let replay = null;
+const STEP = 650;                                                     // ms per surah, about 75 s in all
+const REV = S.map((s,k)=>k).sort((a,b)=>S[a].order-S[b].order);     // surah indexes in revelation order
+const RANK = new Int16Array(S.length); REV.forEach((k,q)=>RANK[k] = q);
+const N_MK = S.filter(s=>s.mk).length;
+const REV_VERSES = []; REV.reduce((n,k)=>{n += S[k].ayahs; REV_VERSES.push(n); return n;}, 0);
+const GGLOW = (()=>{const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d');
+  const gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,236,170,.95)'); gr.addColorStop(.4,'rgba(245,190,70,.35)'); gr.addColorStop(1,'rgba(240,170,40,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64); return s;})();
+function rpState(){
+  if(!replay) return null;
+  const el = (replay.paused ? replay.pauseAt : performance.now()) - replay.t0;
+  const n = Math.max(1, Math.min(S.length, Math.floor(el/STEP)+1));
+  return {n, frac: Math.max(0, Math.min(1, (el-(n-1)*STEP)/STEP)), done: el >= S.length*STEP};
+}
+const rpAnchor = k => view3 ? C[k].start + (S[k].ayahs>>1) : C[k].start; // a verse that marks the surah's centre
+function rpDim(i, rs){ // 0 = not yet revealed, 1 = revealed, 2 = being revealed now
+  const rk = RANK[V[i][0]-1]; return rk >= rs.n ? 0 : (rk === rs.n-1 && !rs.done ? 2 : 1);
+}
+function rpPanel(rs){
+  if(!rs || (replay.shown === rs.n && replay.wasDone === rs.done && replay.wasPaused === replay.paused)) return;
+  replay.shown = rs.n; replay.wasDone = rs.done; replay.wasPaused = replay.paused;
+  const k = REV[rs.n-1], s = S[k];
+  $('rpName').textContent = rs.done ? 'All 114 surahs revealed' : `${k+1}. ${s.name} · ${s.en}`;
+  $('rpMeta').textContent = rs.done ? `6,236 verses over about 23 years, c. 610–632 CE`
+    : `${ordinal(rs.n)} revealed · ${s.mk ? 'Makkah' : 'Madinah'} · ${s.ayahs} verses · ${REV_VERSES[rs.n-1].toLocaleString()} of 6,236 so far`;
+  $('rpBar').querySelectorAll('span').forEach((e,q)=>{e.classList.toggle('on', q < rs.n); e.classList.toggle('cur', q === rs.n-1 && !rs.done);});
+  $('rpPlay').textContent = rs.done ? '↻ Replay' : replay.paused ? '▶ Play' : '❚❚ Pause';
+  if(view3 && !rs.done) flyTo3(rpAnchor(k));
+}
+function drawReplay(X, Y, night){ // the journey line between surahs, plus the current surah's name
+  const rs = rpState(); if(!rs) return false;
+  ctx.strokeStyle = night ? C3.md : col.md; ctx.globalAlpha = night ? .45 : .5; ctx.lineWidth = 1.2; ctx.lineJoin = 'round'; ctx.beginPath();
+  for(let q=0;q<rs.n;q++){const v = rpAnchor(REV[q]); q ? ctx.lineTo(X(v),Y(v)) : ctx.moveTo(X(v),Y(v));}
+  ctx.stroke(); ctx.globalAlpha = 1;
+  if(!rs.done){
+    const k = REV[rs.n-1], v = rpAnchor(k);
+    ctx.font = '600 14px "Noto Sans",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = night ? '#fff' : col.ink;
+    ctx.fillText(`${k+1}. ${S[k].name}`, X(v), Y(v) - 18);
+  }
+  rpPanel(rs);
+  return !rs.done && !replay.paused;
+}
+function startReplay(){
+  path = null; pickFrom = -1; $('pick').style.display = 'none';
+  if(searchActive){$('q').value = ''; $('qx').style.display = 'none'; searchActive = false; $('res').style.display = 'none';}
+  sel = -1; links = []; glow = null; thread = null; $('card').classList.remove('open');
+  if(mySky) setSky(false);
+  replay = {t0: performance.now(), paused: false, shown: 0};
+  $('replay').style.display = 'block'; $('revBtn').style.display = $('pathBtn').style.display = $('skyBtn').style.display = 'none'; $('hint').style.opacity = 0;
+  if(!view3){const wide = innerWidth>=900, k = wide ? .95 : .85;
+    d3.select(cv).transition().duration(RM.matches?0:700).call(zoom.transform, d3.zoomIdentity.translate(W/2, H*.42).scale(k).translate(-W/2,-H/2));}
+  legend(); req();
+}
+function stopReplay(){
+  if(!replay) return; replay = null;
+  $('replay').style.display = 'none'; $('revBtn').style.display = $('pathBtn').style.display = $('skyBtn').style.display = '';
+  legend(); req();
+}
+$('revBtn').onclick = startReplay;
+$('rpStop').onclick = stopReplay;
+$('rpPlay').onclick = ()=>{
+  const rs = rpState(), now = performance.now();
+  if(rs.done){replay.t0 = now; replay.paused = false;}
+  else if(replay.paused){replay.t0 += now - replay.pauseAt; replay.paused = false;}
+  else{replay.paused = true; replay.pauseAt = now;}
+  replay.shown = -1; req();
+};
+$('rpBar').innerHTML = REV.map((k,q)=>`<span class="${S[k].mk?'mk':'md'}" data-q="${q}" title="${ordinal(q+1)}: ${k+1}. ${esc(S[k].name)}"></span>`).join('');
+$('rpEras').innerHTML = `<span style="flex:${N_MK}">Makkah · c. 610–622 CE</span><span style="flex:${S.length-N_MK}">Madinah · 622–632</span>`;
+$('rpBar').addEventListener('click', e=>{ // jump to a surah on the timeline
+  const sp = e.target.closest('[data-q]'); if(!sp || !replay) return;
+  const now = performance.now(); replay.t0 = now - (+sp.dataset.q)*STEP - 1; if(replay.paused) replay.pauseAt = now; replay.shown = -1; req();
+});
+
+// ---------- My Quran sky: every verse you open stays lit (saved only in this browser, no login) ----------
+const NV = 6236, seen = new Uint8Array(NV); let mySky = false, seenN = 0, saveT = 0;
+try{
+  const b = localStorage.getItem('qg-seen');
+  if(b){const bin = atob(b); for(let i=0;i<NV;i++) if((bin.charCodeAt(i>>3) >> (i&7)) & 1){seen[i] = 1; seenN++;}}
+}catch(e){}
+function saveSeen(){
+  try{const by = new Uint8Array(Math.ceil(NV/8)); for(let i=0;i<NV;i++) if(seen[i]) by[i>>3] |= 1 << (i&7);
+    localStorage.setItem('qg-seen', btoa(String.fromCharCode(...by)));}catch(e){}
+}
+function markSeen(i){
+  if(i<0 || i>=NV || seen[i]) return;
+  seen[i] = 1; seenN++; clearTimeout(saveT); saveT = setTimeout(saveSeen, 400);
+  if(mySky) skyPanel();
+}
+function markSurah(k){
+  for(let j=C[k].start; j<C[k].start+S[k].ayahs; j++) if(!seen[j]){seen[j] = 1; seenN++;}
+  saveSeen(); skyPanel(); req();
+}
+function surahRead(k){let n = 0; for(let j=C[k].start; j<C[k].start+S[k].ayahs; j++) n += seen[j]; return n;}
+function skyPanel(){
+  if(!mySky) return;
+  let touched = 0; const done = [];
+  const spans = $('skBar').querySelectorAll('span');
+  S.forEach((s,k)=>{const n = surahRead(k); if(n) touched++; if(n===s.ayahs) done.push(s.name);
+    spans[k].style.opacity = n ? .25 + .75*n/s.ayahs : .12; spans[k].title = `${k+1}. ${s.name}: ${n} of ${s.ayahs} verses opened`;});
+  $('skName').textContent = seenN ? `My Quran sky · ${seenN.toLocaleString()} of 6,236 verses` : 'My Quran sky';
+  $('skMeta').textContent = seenN
+    ? `${(seenN/NV*100).toFixed(seenN<NV/10?1:0)}% of the Quran · ${touched} surah${touched===1?'':'s'} visited · ${done.length} complete${done.length ? ': ' + done.slice(0,4).join(', ') + (done.length>4 ? ` and ${done.length-4} more` : '') : ''}`
+    : 'Tap any star to start lighting your sky. Every verse you open stays lit.';
+}
+function setSky(on){
+  mySky = on;
+  $('skyPanel').style.display = on ? 'block' : 'none';
+  $('legend').style.visibility = on ? 'hidden' : '';
+  $('skyBtn').setAttribute('aria-pressed', on);
+  if(on){skyPanel(); $('hint').style.opacity = 0;}
+  if(sel>=0) select(sel,false); else req();
+}
+$('skBar').innerHTML = S.map((s,k)=>`<span class="${s.mk?'mk':'md'}" data-k="${k}"></span>`).join('');
+$('skBar').addEventListener('click', e=>{ // continue a surah where you left off
+  const sp = e.target.closest('[data-k]'); if(!sp) return;
+  const k = +sp.dataset.k; let j = C[k].start; while(j < C[k].start+S[k].ayahs-1 && seen[j]) j++;
+  select(j, true);
+});
+$('skyBtn').onclick = ()=>setSky(!mySky);
+$('skStop').onclick = ()=>setSky(false);
+$('skClear').onclick = ()=>{
+  if(!confirm('Clear your Quran sky? This forgets which verses you opened, in this browser only. It cannot be undone.')) return;
+  seen.fill(0); seenN = 0; try{localStorage.removeItem('qg-seen');}catch(e){} skyPanel(); req();
+};
+
+// ---------- Share a star: the verse as a 1080x1350 picture (Arabic + English + mini galaxy) ----------
+let shareURL = null;
+function wrapLines(g, text, maxW){
+  const words = text.split(/\s+/).filter(Boolean), lines = []; let cur = '';
+  for(const w of words){const t = cur ? cur + ' ' + w : w; if(cur && g.measureText(t).width > maxW){lines.push(cur); cur = w;} else cur = t;}
+  if(cur) lines.push(cur); return lines;
+}
+function fitLines(lines, max){ // keep what fits, end with an ellipsis
+  if(lines.length <= max) return lines;
+  const out = lines.slice(0, max); out[max-1] = out[max-1].replace(/\s*\S+$/, '') + ' …'; return out;
+}
+async function makeShareImage(i){
+  const Wd = 1080, Ht = 1350, pad = 76, v = V[i], s = S[v[0]-1];
+  try{await Promise.all(['600 44px "Reem Kufi"','52px Amiri','30px "Noto Sans"','600 26px "Noto Sans"'].map(f=>document.fonts.load(f)));}catch(e){}
+  const c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const g = c.getContext('2d');
+  const INK = '#1d2a25', SOFT = '#5d6b65', LINE = '#e6dfcd', MK = '#13876f', MD = '#c0861a', LINK = '#5b4fc7';
+  g.fillStyle = '#fdfaf3'; g.fillRect(0,0,Wd,Ht);
+  g.strokeStyle = LINE; g.lineWidth = 2; g.strokeRect(26,26,Wd-52,Ht-52); g.lineWidth = 1; g.strokeRect(36,36,Wd-72,Ht-72);
+
+  // mini galaxy, with this verse as a ruby and its wording links in violet
+  const gx = Wd/2, gy = 318, R = 255, sc = R/ext, X = j => gx + P[j].x*sc, Y = j => gy + P[j].y*sc;
+  for(let j=0;j<V.length;j++){g.globalAlpha = .5; g.fillStyle = S[V[j][0]-1].mk ? MK : MD; g.beginPath(); g.arc(X(j),Y(j),1.7,0,6.283); g.fill();}
+  g.globalAlpha = .7; g.strokeStyle = LINK; g.lineWidth = 2;
+  v[6].forEach(j=>{g.beginPath(); g.moveTo(X(i),Y(i)); g.lineTo(X(j),Y(j)); g.stroke();});
+  g.globalAlpha = 1; v[6].forEach(j=>{g.beginPath(); g.arc(X(j),Y(j),6,0,6.283); g.stroke();});
+  g.globalAlpha = .8; g.drawImage(RGLOW, X(i)-46, Y(i)-46, 92, 92); g.globalAlpha = 1;
+  g.drawImage(gem(RUBY), X(i)-17, Y(i)-17, 34, 34);
+  g.font = '24px "Noto Sans"'; g.fillStyle = SOFT; g.textAlign = 'center';
+  g.fillText(`One star among 6,236: verse ${v[1]} of ${s.name}`, gx, 612);
+  g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.moveTo(pad,640); g.lineTo(Wd-pad,640); g.stroke();
+
+  // title
+  g.fillStyle = INK; g.font = '600 44px "Reem Kufi"'; g.textAlign = 'left'; g.direction = 'ltr';
+  g.fillText(`${s.name} ${v[0]}:${v[1]}`, pad, 706);
+  g.font = '24px "Noto Sans"'; g.fillStyle = SOFT; g.textAlign = 'right';
+  g.fillText(`${s.en} · ${s.mk ? 'Makki' : 'Madani'} · Juz ${v[2]}`, Wd-pad, 704);
+
+  // Arabic + English, shrunk until they fit the space left
+  const top = 742, bottom = Ht-128, maxW = Wd-2*pad;
+  let ar = 66, arL, enL, arLH, enLH, en;
+  for(;; ar -= 2){
+    en = Math.round(Math.max(21, ar*.56)); arLH = ar*1.85; enLH = en*1.45;
+    g.direction = 'rtl'; g.font = `${ar}px Amiri`; arL = wrapLines(g, v[3], maxW);
+    g.direction = 'ltr'; g.font = `${en}px "Noto Sans"`; enL = wrapLines(g, v[4], maxW);
+    if(arL.length*arLH + 24 + enL.length*enLH <= bottom-top || ar <= 28) break;
+  }
+  const room = bottom-top-24;
+  if(arL.length*arLH + enL.length*enLH > room){ // very long verse: share the room, then trim
+    const arMax = Math.max(3, Math.floor(room*.55/arLH)); arL = fitLines(arL, arMax);
+    enL = fitLines(enL, Math.max(2, Math.floor((room - arL.length*arLH)/enLH)));
+  }
+  const used = arL.length*arLH + 24 + enL.length*enLH; // centre short verses in the space
+  let y = top + Math.max(0, (bottom-top-used)/2) + ar*1.2;
+  g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = INK; g.font = `${ar}px Amiri`;
+  arL.forEach(l=>{g.fillText(l, Wd-pad, y); y += arLH;});
+  y += 24 - arLH + en*1.3; g.direction = 'ltr'; g.textAlign = 'left'; g.font = `${en}px "Noto Sans"`; g.fillStyle = '#34423c';
+  enL.forEach(l=>{g.fillText(l, pad, y); y += enLH;});
+
+  // footer
+  g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.moveTo(pad,Ht-104); g.lineTo(Wd-pad,Ht-104); g.stroke();
+  g.fillStyle = INK; g.font = '600 32px "Reem Kufi"'; g.textAlign = 'left'; g.fillText('Quran Galaxy', pad, Ht-62);
+  g.font = '21px "Noto Sans"'; g.fillStyle = SOFT; g.fillText('drfarooqai.github.io/quran-galaxy', pad, Ht-34);
+  g.textAlign = 'right'; g.fillText('Arabic: Tanzil (tanzil.net)', Wd-pad, Ht-62); g.fillText('English: Saheeh International', Wd-pad, Ht-34);
+  return new Promise(res=>c.toBlob(res, 'image/png'));
+}
+async function openShare(i){
+  const m = $('share'), v = V[i]; m.style.display = 'grid'; $('shImg').removeAttribute('src'); $('shMsg').textContent = 'Drawing your picture…';
+  const blob = await makeShareImage(i);
+  if(shareURL) URL.revokeObjectURL(shareURL);
+  shareURL = URL.createObjectURL(blob);
+  const name = `quran-galaxy-${v[0]}-${v[1]}.png`, file = new File([blob], name, {type:'image/png'});
+  $('shImg').src = shareURL; $('shImg').alt = `Picture of verse ${v[0]}:${v[1]} with its Arabic, English and place in the Quran Galaxy`;
+  $('shDl').href = shareURL; $('shDl').download = name;
+  let can = false; try{can = !!(navigator.canShare && navigator.canShare({files:[file]}));}catch(e){}
+  $('shGo').style.display = can ? '' : 'none';
+  $('shGo').onclick = ()=>navigator.share({files:[file], title:`${S[v[0]-1].name} ${v[0]}:${v[1]}`, text:`${S[v[0]-1].name} ${v[0]}:${v[1]} · Quran Galaxy`}).catch(()=>{});
+  $('shMsg').textContent = can ? 'Share it to WhatsApp or LinkedIn, or save the picture.' : 'Download it, or press and hold (right-click) the picture to save it.';
+}
+$('shX').onclick = ()=>{$('share').style.display = 'none';};
+$('share').addEventListener('click', e=>{if(e.target.id==='share') $('share').style.display = 'none';});
+addEventListener('keydown', e=>{if(e.key==='Escape') $('share').style.display = 'none';});
+
+$('card').addEventListener('click',e=>{
+  const g = e.target.closest('[data-go]'), tp = e.target.closest('[data-topic]');
+  const sh = e.target.closest('[data-share]'); if(sh){openShare(+sh.dataset.share); return;}
+  const ms = e.target.closest('[data-marksurah]'); if(ms){markSurah(+ms.dataset.marksurah); select(sel,false); return;}
+  if(e.target.closest('[data-surprise]')){surprise(); return;}
+  const pk = e.target.closest('[data-pick]'); if(pk){startPick(+pk.dataset.pick); return;}
+  if(e.target.closest('#close')) clearSel();
+  else if(g){const j=+g.dataset.go; if(j>=0&&j<V.length) select(j,true);}
+  else if(tp){const ti = T.indexOf(tp.dataset.topic);
+    if(lineMode==='t' && sel>=0 && V[sel][5].includes(ti)){threadPick = ti; select(sel,false);}  // switch thread
+    else{$('q').value = tp.dataset.topic; runSearch();}}
+});
+
+let searchActive = false, tc = [];
+const DIAC = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+const normAr = t => t.replace(DIAC,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+let arN = [];
+// ---------- Search tree: every match joined to its closest relative by shared Arabic words ----------
+let tree = null, wDF = null;
+const stemCache = new Map();
+function stemKey(k){ // light stemming so الصلاة, والصلاة and صلاتهم meet
+  let w = k.replace(/^[وف](?=...)/, '');
+  w = w.replace(/^[بلك]?ال(?=...)/, '');
+  const m = w.match(/(هما|كم|هم|ها|نا|ون|ين|ات|ه)$/); if(m && w.length - m[0].length >= 3) w = w.slice(0, -m[0].length);
+  if(w.length >= 4) w = w.replace(/[ته]$/, '');
+  return w;
+}
+function stems(i){
+  let s = stemCache.get(i);
+  if(!s){s = new Map(); arWords(i).forEach(([o,k])=>{const st = stemKey(k); if(st.length>=3 && !s.has(st)) s.set(st,o);}); stemCache.set(i,s);}
+  return s;
+}
+function ensureDF(){if(wDF) return; wDF = new Map(); for(let i=0;i<V.length;i++) for(const st of stems(i).keys()) wDF.set(st, (wDF.get(st)||0)+1);}
+const idfW = st => {const d = wDF.get(st)||1; return d > 400 ? 0 : Math.log(V.length/d);}; // very common words (Allah, those who…) don't count
+function sharedWords(a, b){
+  const sb = stems(b); return [...stems(a)].filter(([st])=>sb.has(st) && idfW(st)>0).sort((x,y)=>idfW(y[0])-idfW(x[0])).slice(0,3).map(x=>x[1]);
+}
+function buildTree(ids){ // maximum spanning tree (Prim), starting from the most connected verse
+  ensureDF(); const n = ids.length;
+  const Wt = ids.map(i=>{const m = new Map(); for(const st of stems(i).keys()){const w = idfW(st); if(w>0) m.set(st,w);} return m;});
+  const M = new Float32Array(n*n), cent = new Float32Array(n);
+  for(let a=0;a<n;a++) for(let b=a+1;b<n;b++){
+    const [x,y] = Wt[a].size < Wt[b].size ? [Wt[a],Wt[b]] : [Wt[b],Wt[a]]; let s = 0;
+    for(const [k,w] of x) if(y.has(k)) s += w;
+    if(s && adjW[ids[a]].includes(ids[b])) s += 4;   // a shared phrase counts extra
+    M[a*n+b] = M[b*n+a] = s; cent[a] += s; cent[b] += s;
+  }
+  let start = 0; for(let a=1;a<n;a++) if(cent[a] > cent[start]) start = a;
+  const inT = new Uint8Array(n), best = new Float32Array(n).fill(-1), par = new Int32Array(n).fill(-1), order = [], pm = new Map();
+  best[start] = 1e9;
+  for(let it=0;it<n;it++){
+    let u = -1; for(let a=0;a<n;a++) if(!inT[a] && (u<0 || best[a] > best[u])) u = a;
+    inT[u] = 1; order.push(ids[u]); if(par[u]>=0) pm.set(ids[u], {p: ids[par[u]], w: M[u*n+par[u]]});
+    for(let a=0;a<n;a++) if(!inT[a] && M[u*n+a] > best[a]){best[a] = M[u*n+a]; par[a] = u;}
+  }
+  return {order, par: pm};
+}
+function drawTree(X, Y, c){
+  if(!tree || !searchActive) return;
+  ctx.strokeStyle = c; ctx.lineWidth = 1.3;
+  for(const [j,e] of tree.par){ctx.globalAlpha = e.w>0 ? Math.min(.6, .15 + e.w/40) : .08; ctx.beginPath(); ctx.moveTo(X(e.p),Y(e.p)); ctx.lineTo(X(j),Y(j)); ctx.stroke();}
+  ctx.globalAlpha = 1;
+}
+
+function runSearch(){
+  const q = $('q').value.trim(); $('qx').style.display = q?'block':'none';
+  const R = $('res');
+  if(q.length<2){searchActive=false;glow=null;tree=null;R.style.display='none';if(sel>=0)select(sel,false);else{legend();req();}return;}
+  const ql = q.toLowerCase(); let ids = [], label;
+  const ti = T.findIndex(t=>t.toLowerCase()===ql) >= 0 ? T.findIndex(t=>t.toLowerCase()===ql) : T.findIndex(t=>t.toLowerCase().startsWith(ql));
+  const ref = q.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/);
+  if(ref){const s=+ref[1],a=+ref[2];const j=V.findIndex(v=>v[0]===s&&v[1]===a);if(j>=0){ids=[j];label=`Verse ${s}:${a}`;}}
+  else if(ti>=0){V.forEach((v,j)=>{if(v[5].includes(ti))ids.push(j);});label=`Topic: ${T[ti]}`;}
+  else if(/[؀-ۿ]/.test(q)){const nq=normAr(q);arN.forEach((t,j)=>{if(t.includes(nq))ids.push(j);});label=`Arabic “${q}”`;}
+  else{V.forEach((v,j)=>{if(v[4].toLowerCase().includes(ql))ids.push(j);});label=`“${q}”`;}
+  path = null; stopReplay(); searchActive = true; glow = new Set(ids);
+  tree = !ref && ids.length>=3 && ids.length<=600 ? buildTree(ids) : null;
+  const item = j=>`<b>${V[j][0]}:${V[j][1]}</b>${esc(V[j][4].slice(0,110))}${V[j][4].length>110?'…':''}`;
+  if(tree){
+    R.innerHTML = `<div class="rh">${esc(label)} · ${ids.length} verses, joined in one tree by shared Arabic words. Each verse links to its closest relative.</div>` +
+      tree.order.slice(0,80).map((j,n)=>{const e = tree.par.get(j);
+        const why = !n ? 'Most connected verse: the tree starts here'
+          : e.w>0 ? `with ${vref(e.p)}: <span lang="ar" dir="rtl">${esc(sharedWords(j,e.p).join(' · '))}</span>` : `with ${vref(e.p)}: no shared word, joined to complete the tree`;
+        return `<button data-go="${j}">${item(j)}<span class="tw">↳ ${why}</span></button>`;}).join('') +
+      (ids.length>80?`<div class="rh">Showing the first 80 · all ${ids.length} are in the tree</div>`:'');
+  } else {
+    R.innerHTML = `<div class="rh">${esc(label)} · ${ids.length} verse${ids.length===1?'':'s'}${ids.length?' glowing':''}${ids.length>600?' (too many to join in a tree)':''}</div>` +
+      ids.slice(0,60).map(j=>`<button data-go="${j}">${item(j)}</button>`).join('') +
+      (ids.length>60?`<div class="rh">Showing first 60 · all ${ids.length} glow in the galaxy</div>`:'');
+  }
+  R.style.display = 'block'; R.scrollTop = 0; $('card').classList.remove('open'); legend(); req();
+}
+let st; $('q').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(runSearch,220);});
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('q').value='';runSearch();}});
+$('qx').addEventListener('click',()=>{$('q').value='';runSearch();$('q').focus();});
+$('res').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$('res').style.display='none';if(pickFrom>=0)startPath(pickFrom,+g.dataset.go);else select(+g.dataset.go,true);}});
+$('q').addEventListener('focus',()=>{if(searchActive)$('res').style.display='block';});
+
+function setOn(ids,on){ids.forEach(id=>$(id).setAttribute('aria-pressed',id===on));}
+$('mW').onclick=()=>{lineMode='w';setOn(['mW','mT'],'mW');sel>=0?select(sel,false):(legend(),req());};
+$('mT').onclick=()=>{lineMode='t';setOn(['mW','mT'],'mT');sel>=0?select(sel,false):(legend(),req());};
+[['cM','m'],['cJ','j'],['cO','o']].forEach(([id,m])=>{$(id).onclick=()=>{colMode=m;setOn(['cM','cJ','cO'],id);legend();req();};});
+$('v2').onclick=()=>setView(false);
+$('v3').onclick=()=>setView(true);
+
+const zoom = d3.zoom().scaleExtent([.6,40]).on('zoom',e=>{
+  if(view3){ // drag spins the sphere, wheel/pinch zooms it
+    const t = e.transform;
+    if(e.sourceEvent && Math.abs(t.k-lastT.k) < 1e-6){rotY += (t.x-lastT.x)*.007; rotX = Math.max(-1.4, Math.min(1.4, rotX + (t.y-lastT.y)*.007)); flyRot = null;}
+    if(e.sourceEvent) idleAt = performance.now();
+    k3 = t.k; lastT = t; req();
+  } else {tf = e.transform; req();}
+});
+d3.select(cv).call(zoom).on('dblclick.zoom',null);
+cv.addEventListener('click',e=>{
+  const rc = cv.getBoundingClientRect(), mx = e.clientX-rc.left, my = e.clientY-rc.top;
+  $('res').style.display='none';
+  if(view3){const b = pick3(mx,my); if(pickFrom>=0){if(b>=0) startPath(pickFrom,b); return;} if(b<0) clearSel(); else select(b,true); return;}
+  let best=-1, bd=1e9; for(let i=0;i<P.length;i++){const d=(sx(P[i])-mx)**2+(sy(P[i])-my)**2;if(d<bd){bd=d;best=i;}}
+  if(pickFrom>=0){if(bd<=22*22) startPath(pickFrom,best); return;}
+  if(bd>22*22){clearSel();return;}
+  select(best,false);
+});
+addEventListener('resize',()=>{size();req();});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColours();legend();req();});
+new MutationObserver(()=>{readColours();legend();req();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+function openHash(){const m=location.hash.match(/^#v(\d+)-(\d+)$/);if(!m)return;const j=V.findIndex(v=>v[0]===+m[1]&&v[1]===+m[2]);if(j>=0)select(j,true);}
+addEventListener('hashchange',openHash);
+
+readColours(); layout(); layout3(); size(); legend();
+try{if(localStorage.getItem('qg-view')==='3') setView(true);}catch(e){}
+fetch('verses.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
+  V = d; arN = V.map(v=>normAr(v[3])); buildGraph();
+  tc = T.map((t,ti)=>V.reduce((n,v)=>n+(v[5].includes(ti)?1:0),0));
+  $('status').remove(); req(); openHash();
+}).catch(()=>{$('status').textContent='Couldn’t load the verses. Refresh to try again.';});
+}
+</script>
+</body>
+</html>

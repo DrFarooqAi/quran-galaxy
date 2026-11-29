@@ -1,0 +1,10 @@
+# private notes and local tools
+CLAUDE.md
+.claude/
+quran-galaxy.zip
+
+# raw source data (download, see README) and build output in data/
+data/*
+!data/order.json
+
+__pycache__/
