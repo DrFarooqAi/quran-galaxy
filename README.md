@@ -6,7 +6,7 @@ The whole Quran as a galaxy: **every one of the 6,236 verses is a star**, each s
 
 ## What you can do
 - Tap a star to read the verse (Arabic + English), with its topics and verses that share Arabic phrases.
-- **Galaxy** or **Sphere** view; colour by Makki/Madani, Juz, or Quran order.
+- **Galaxy**, **Sphere** or **Stream** view (Stream: every Arabic word of the Quran flies past in order in 60 seconds); colour by Makki/Madani, Juz, or Quran order.
 - **Search** a topic ("patience"), an English or Arabic word, or a reference ("2:255"). Topic and word searches join all matches into one tree by shared Arabic words.
 - **Topic thread:** one line through every verse of a topic, in Quran order.
 - **⚔ Verse path:** connect two verses through shared Arabic phrases.

@@ -92,6 +92,17 @@ main{position:relative;flex:1;min-height:0;overflow:hidden}
 .sh-box img{display:block;width:100%;aspect-ratio:4/5;border-radius:10px;border:1px solid var(--line);background:var(--chip)}
 .sh-box .none{margin:10px 2px 0}
 .nav .btn{flex:1;height:44px;border:1px solid var(--line);border-radius:22px;color:var(--ink);font:500 14px "Noto Sans",sans-serif;display:grid;place-items:center;text-decoration:none}
+.stream{position:absolute;inset:0;z-index:6;display:none;background:#0d1330}
+#warp{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.st-top{position:absolute;left:0;right:0;top:14px;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 8px #0008}
+.st-ar{font:700 clamp(26px,4vw,40px)/1.3 "Amiri",serif}#stName{font-size:14px;color:#c9d2f0}
+.st-panel{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(620px,calc(100% - 28px));background:rgb(13 19 48 / .78);border:1px solid rgb(255 255 255 / .15);border-radius:16px;padding:10px 14px;color:#e8ecfb;backdrop-filter:blur(6px)}
+#stCount{font-size:14px;font-variant-numeric:tabular-nums;padding-top:9px}
+.st-panel .rp-ctl button,.st-open{border-color:rgb(255 255 255 / .3);color:#fff;background:transparent}
+.st-bar span{opacity:.2}.st-bar .on{opacity:1}
+.st-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.st-panel .seg{background:transparent;border-color:rgb(255 255 255 / .3)}.st-panel .seg button{color:#c9d2f0}.st-panel .seg button[aria-pressed=true]{background:#fff;color:#0d1330}
+.st-open{height:40px;border:1px solid;border-radius:20px;font:500 14px "Noto Sans",sans-serif;padding:0 14px;cursor:pointer}
 footer{font-size:12px;color:var(--soft);padding:6px max(3vw,14px);border-top:1px solid var(--line);background:var(--bg)}
 footer a{color:inherit}
 @media(max-width:600px){.hint{bottom:72px}header{gap:8px;padding-top:10px}.seg button{padding:0 10px;font-size:13px}.sl{display:none}footer{font-size:11px}.tools{justify-content:flex-start}.search{max-width:none;flex-basis:100%}.legend{font-size:12px}}
@@ -105,7 +116,7 @@ footer a{color:inherit}
     <div class="search"><input id="q" type="text" enterkeyhint="search" placeholder="Search: patience, Moses, mercy…" aria-label="Search verses or topics" autocomplete="off"><button id="qx" aria-label="Clear search">×</button></div>
     <span class="segs"><span class="grp"><span class="sl">Lines</span><div class="seg" role="group" aria-label="Lines"><button id="mW" aria-pressed="true">Wording</button><button id="mT" aria-pressed="false">Topic</button></div></span>
     <span class="grp"><span class="sl">Colour</span><div class="seg" role="group" aria-label="Colour"><button id="cM" aria-pressed="true">Makki/Madani</button><button id="cJ" aria-pressed="false">Juz</button><button id="cO" aria-pressed="false">Order</button></div></span>
-    <span class="grp"><span class="sl">View</span><div class="seg" role="group" aria-label="View"><button id="v2" aria-pressed="true">Galaxy</button><button id="v3" aria-pressed="false">Sphere</button></div></span></span>
+    <span class="grp"><span class="sl">View</span><div class="seg" role="group" aria-label="View"><button id="v2" aria-pressed="true">Galaxy</button><button id="v3" aria-pressed="false">Sphere</button><button id="v4" aria-pressed="false">Stream</button></div></span></span>
   </div>
 </header>
 <main>
@@ -126,6 +137,13 @@ footer a{color:inherit}
   <div class="share" id="share" role="dialog" aria-modal="true" aria-label="Share this verse as a picture"><div class="sh-box">
     <img id="shImg" alt=""><p class="none" id="shMsg"></p>
     <div class="nav"><button id="shGo">⤴ Share</button><a id="shDl" class="btn" href="#">⬇ Download</a><button id="shX">Close</button></div></div></div>
+  <div class="stream" id="stream"><canvas id="warp" aria-label="All the words of the Quran flying past in order, from 1:1 to 114:6"></canvas>
+    <div class="st-top"><div class="st-ar" id="stAr" lang="ar" dir="rtl"></div><div id="stName"></div></div>
+    <div class="st-panel"><div class="rp-top"><div id="stCount"></div>
+      <div class="rp-ctl"><button id="stPlayB">❚❚ Pause</button><button id="stClose" aria-label="Close stream">×</button></div></div>
+      <div class="rp-bar st-bar" id="stBar" aria-hidden="true"></div>
+      <div class="st-row"><div class="seg" role="group" aria-label="Speed"><button id="sp60" aria-pressed="true">60 s</button><button id="sp300" aria-pressed="false">5 min</button><button id="sp1200" aria-pressed="false">20 min</button></div>
+      <button id="stOpen" class="st-open" style="display:none"></button></div></div></div>
   <button class="pathbtn" id="pathBtn" title="Race two search methods between verses">⚔ Verse path</button>
   <div class="hint" id="hint">Tap any star · pinch or scroll to zoom</div>
   <div class="status" id="status">Loading the galaxy…</div>
@@ -164,10 +182,10 @@ function layout(){
 function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;base=Math.min(W,H)/(2*ext+24);}
 const sx = p => tf.applyX(W/2+p.x*base), sy = p => tf.applyY(H/2+p.y*base);
 let loop2On = false, dirty = true, last2 = 0;
-function req(){if(view3){if(!looping){looping=true;requestAnimationFrame(loop3);}return;}
+function req(){if(streamOn) return; if(view3){if(!looping){looping=true;requestAnimationFrame(loop3);}return;}
   if(!RM.matches){dirty = true; if(!loop2On){loop2On = true; requestAnimationFrame(loop2);} return;}
   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw();});}}
-function loop2(now){if(view3 || document.hidden){loop2On = false; return;} if(dirty || now-last2 >= 33){dirty = false; last2 = now; draw();} requestAnimationFrame(loop2);}
+function loop2(now){if(view3 || document.hidden || streamOn){loop2On = false; return;} if(dirty || now-last2 >= 33){dirty = false; last2 = now; draw();} requestAnimationFrame(loop2);}
 const ordCol2 = i => `hsl(${Math.round(i/6236*60)*5} 65% 44%)`;
 
 // ---------- Diamond & ruby sparkle: cut-gem sprites, twinkle, white glints ----------
@@ -334,7 +352,7 @@ function draw3(now){
   if(drawReplay(i=>PX[i], i=>PY[i], true)) moving = true;
   return moving;
 }
-function loop3(now){looping = false; if(!view3) return; if(draw3(now) && !document.hidden){looping = true; requestAnimationFrame(loop3);}}
+function loop3(now){looping = false; if(!view3 || streamOn) return; if(draw3(now) && !document.hidden){looping = true; requestAnimationFrame(loop3);}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastNow = 0; req();}});
 function flyTo3(i){
   if(ringOf.has(i)){req(); return;}            // verses on a ring stay where they orbit
@@ -351,7 +369,7 @@ function setView(on){
   if(on === view3) return;
   if(on){tf2 = tf; view3 = true; zoom.scaleExtent([.6,5]); fr = null; lastNow = 0; d3.select(cv).call(zoom.transform, d3.zoomIdentity.scale(k3));}
   else{view3 = false; zoom.scaleExtent([.6,40]); d3.select(cv).call(zoom.transform, tf2);}
-  setOn(['v2','v3'], on ? 'v3' : 'v2');
+  setOn(['v2','v3','v4'], on ? 'v3' : 'v2');
   $('hint').textContent = on ? 'Drag to spin · tap any dot · scroll to zoom' : 'Tap any star · pinch or scroll to zoom';
   cv.setAttribute('aria-label', on ? 'Sphere of all Quran verses, Al-Fatiha at the top, An-Nas at the bottom; search matches orbit in rings' : 'Galaxy of all Quran verses, one star per ayah, grouped by surah along a spiral');
   try{localStorage.setItem('qg-view', on ? '3' : '2');}catch(e){}
@@ -817,6 +835,137 @@ $('shX').onclick = ()=>{$('share').style.display = 'none';};
 $('share').addEventListener('click', e=>{if(e.target.id==='share') $('share').style.display = 'none';});
 addEventListener('keydown', e=>{if(e.key==='Escape') $('share').style.display = 'none';});
 
+// ---------- Stream: every word of the Quran flies past in order, 1:1 to 114:6, warp-tunnel style ----------
+let streamOn = false, stWords = null, stVerse = null, stT = 0, stD = 60, stPlay = true, stLast = 0, stNext = 0, stLoop = false;
+let stParts = [], stStars = [], stCur = -1, stHud = 0, stBg = null, sW = 0, sH = 0;
+const scv = $('warp'), sctx = scv.getContext('2d');
+function stPrep(){ // words in order; a stand-alone pause mark joins the word before it
+  if(stWords) return;
+  stWords = []; const vv = [];
+  V.forEach((v,i)=>v[3].split(/\s+/).forEach(t=>{
+    if(!t) return;
+    if(/[ء-ي]/.test(t) || !stWords.length){stWords.push(t); vv.push(i);} else stWords[stWords.length-1] += ' ' + t;
+  }));
+  stVerse = Int32Array.from(vv);
+  for(let k=0;k<160;k++) stStars.push({a: Math.random()*6.283, r: .05 + Math.random()*.95, s: .4 + Math.random()*.6});
+}
+function stSize(){
+  sW = scv.clientWidth; sH = scv.clientHeight; scv.width = sW*dpr; scv.height = sH*dpr;
+  const g = sctx.createRadialGradient(sW/2, sH/2, 0, sW/2, sH/2, Math.hypot(sW,sH)/2);
+  g.addColorStop(0,'#1b2550'); g.addColorStop(.55,'#0d1330'); g.addColorStop(1,'#070a1c'); stBg = g;
+}
+const stLife = () => stD <= 60 ? 1.05 : stD <= 300 ? 2.4 : 4;     // seconds a word stays on screen
+// Each word is drawn once into a big picture sheet (atlas) when it appears, then copied and scaled every frame.
+// Copying pictures is far cheaper than shaping Arabic text 60 times a second. Words all live the same time,
+// so the sheet is reused in a ring: new words overwrite the oldest, already-gone ones.
+let stAt = null, stAc = null, stAx = 0, stAy = 0;
+const AF = (devicePixelRatio || 1) > 1.4 ? 44 : 32, ARH = Math.ceil(AF*1.8), AW = 4096, AH = AF > 32 ? 4096 : 2048;
+function stDrawWord(p){
+  if(!stAt){
+    stAt = document.createElement('canvas'); stAt.width = AW; stAt.height = AH;
+    stAc = stAt.getContext('2d');
+  }
+  const c = stAc; c.font = AF + 'px Amiri'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+  const w = Math.ceil(c.measureText(p.w).width) + 10;
+  if(stAx + w > AW){stAx = 0; stAy += ARH; if(stAy + ARH > AH) stAy = 0;}
+  c.clearRect(stAx, stAy, w, ARH); c.fillStyle = p.mk ? '#8ef0d6' : '#ffd88a';
+  c.fillText(p.w, stAx + w/2, stAy + ARH/2);
+  p.ax = stAx; p.ay = stAy; p.aw = w; stAx += w;
+}
+const stPos = () => Math.min(stWords.length, stT/stD*stWords.length);
+function stFrame(now){
+  stLoop = false; if(!streamOn) return;
+  const dt = Math.min(.25, stLast ? (now-stLast)/1000 : 0); stLast = now;   // slow computers skip frames but still finish in time
+  const total = stWords.length, still = RM.matches;
+  if(stPlay && stT < stD + stLife()) stT = Math.min(stD + stLife(), stT + dt);   // runs a little past the end so the last words fly away
+  const target = Math.floor(stPos());
+  if(target - stNext > 1200) stNext = target - 1200;               // after a long hidden gap, don't flood
+  const F = Math.min(sW,sH)*.1, L = stLife();
+  for(; stNext < target; stNext++){
+    const a = Math.random()*6.283, r = .2 + .8*Math.sqrt(Math.random());
+    const p = {w: stWords[stNext], x: r*Math.cos(a), y: r*Math.sin(a)*.75, t0: stT - (target-1-stNext)/total*stD, mk: S[V[stVerse[stNext]][0]-1].mk};
+    stDrawWord(p); stParts.push(p);
+  }
+  const g = sctx, cx = sW/2, cy = sH*.46;
+  g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle = stBg; g.fillRect(0,0,sW,sH);
+  // streaking stars give the warp feel
+  const sp = stPlay && stT < stD && !still ? 1 : 0;
+  g.strokeStyle = 'rgba(200,215,255,.5)'; g.lineWidth = 1;
+  stStars.forEach(s=>{
+    if(sp) s.r += dt*.55*s.s*(.3 + s.r); if(s.r > 1.6) s.r = .05;
+    const R = s.r*Math.max(sW,sH)*.6, x = cx + Math.cos(s.a)*R, y = cy + Math.sin(s.a)*R, l = sp ? R*.08 : 1;
+    g.globalAlpha = Math.min(.7, s.r); g.beginPath(); g.moveTo(x,y); g.lineTo(x + Math.cos(s.a)*l, y + Math.sin(s.a)*l); g.stroke();
+  });
+  // words: start small near the centre and rush outward, always upright
+  g.setTransform(dpr,0,0,dpr,0,0);
+  let keep = 0;
+  for(let k=0;k<stParts.length;k++){
+    const p = stParts[k], u = (stT - p.t0)/L;
+    if(u >= 1) continue; stParts[keep++] = p;
+    const z = still ? .45 : 1 - .9*Math.max(0,u), sc = 8.8/z/AF;
+    const x = cx + p.x/z*F, y = cy + p.y/z*F, dw = p.aw*sc, dh = ARH*sc;
+    if(x < -dw || x > sW+dw || y < -dh || y > sH+dh || sc*AF < 6) continue;
+    g.globalAlpha = Math.min(1, u/.3) * (u > .75 ? (1-u)/.25 : 1) * .95;
+    g.drawImage(stAt, p.ax, p.ay, p.aw, ARH, x - dw/2, y - dh/2, dw, dh);
+  }
+  stParts.length = keep;
+  g.globalAlpha = 1;
+  if(stT >= stD + L) stParts.length = 0;
+  const done = stT >= stD && !stParts.length;
+  if(done){
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.direction = 'ltr';
+    g.font = '600 30px "Reem Kufi"'; g.fillText('The whole Quran', cx, cy - 26);
+    g.font = '18px "Noto Sans"'; g.fillStyle = '#c9d2f0'; g.fillText(`114 surahs · 6,236 verses · ${total.toLocaleString()} words`, cx, cy + 14);
+  }
+  // HUD, about 12 times a second
+  if(now - stHud > 80 || done){stHud = now; stHudUpdate(Math.min(total-1, Math.floor(stPos())), done);}
+  if(!document.hidden && (stPlay && !done || !stHudFresh)){stLoop = true; requestAnimationFrame(stFrame);}
+}
+let stHudFresh = false;
+function stHudUpdate(wi, done){
+  const i = stVerse[wi], v = V[i], k = v[0]-1, s = S[k];
+  if(k !== stCur){
+    stCur = k; $('stAr').textContent = s.ar; $('stName').textContent = `${k+1}. ${s.name} · ${s.en}`;
+    $('stBar').querySelectorAll('span').forEach((e,q)=>e.classList.toggle('on', q <= k));
+  }
+  $('stCount').textContent = done ? `Done in ${stD>=120 ? stD/60 + ' minutes' : stD + ' seconds'}` :
+    `${v[0]}:${v[1]} · word ${(wi+1).toLocaleString()} of ${stWords.length.toLocaleString()}`;
+  $('stPlayB').textContent = done || stT >= stD ? '↻ Again' : stPlay ? '❚❚ Pause' : '▶ Play';
+  $('stOpen').style.display = !stPlay && !done ? '' : 'none';
+  $('stOpen').textContent = `Open ${v[0]}:${v[1]} in the galaxy`; $('stOpen').dataset.v = i;
+  stHudFresh = true;
+}
+function stKick(){stHudFresh = false; if(!stLoop && streamOn){stLoop = true; stLast = 0; requestAnimationFrame(stFrame);}}
+function enterStream(){
+  if(streamOn) return;
+  stPrep(); stopReplay(); pickFrom = -1; $('pick').style.display = 'none';
+  $('card').classList.remove('open'); $('res').style.display = 'none';
+  streamOn = true; $('stream').style.display = 'block'; setOn(['v2','v3','v4'], 'v4');
+  stSize(); stT = 0; stNext = 0; stParts = []; stCur = -1; stPlay = !RM.matches;
+  if(RM.matches) setSpeed(1200);
+  stKick();
+}
+function exitStream(){
+  if(!streamOn) return;
+  streamOn = false; $('stream').style.display = 'none'; setOn(['v2','v3','v4'], view3 ? 'v3' : 'v2');
+  lastNow = 0; req();
+}
+function setSpeed(d){
+  const p = stWords ? stPos()/stWords.length : 0, L0 = stLife(), T0 = stT;
+  stD = d; stT = p*d; const L1 = stLife();
+  stParts.forEach(q=>{q.t0 = stT - (T0 - q.t0)/L0*L1;});   // words already flying keep their place on the new clock
+  setOn(['sp60','sp300','sp1200'], 'sp'+d); stKick();
+}
+$('stBar').innerHTML = S.map((s,k)=>`<span class="${s.mk?'mk':'md'}" title="${k+1}. ${esc(s.name)}"></span>`).join('');
+$('stPlayB').onclick = ()=>{ if(stT >= stD){stT = 0; stNext = 0; stParts = []; stCur = -1; stPlay = true;} else stPlay = !stPlay; stKick(); };
+[60,300,1200].forEach(d=>{$('sp'+d).onclick = ()=>setSpeed(d);});
+$('stClose').onclick = ()=>{exitStream();};
+$('stOpen').onclick = ()=>{const i = +$('stOpen').dataset.v; exitStream(); select(i, true);};
+scv.addEventListener('click', ()=>{ if(stT < stD){stPlay = !stPlay; stKick();} });
+addEventListener('resize', ()=>{if(streamOn){stSize(); stKick();}});
+document.addEventListener('visibilitychange', ()=>{if(!document.hidden) stKick();});
+$('v4').onclick = enterStream;
+
 $('card').addEventListener('click',e=>{
   const g = e.target.closest('[data-go]'), tp = e.target.closest('[data-topic]');
   const sh = e.target.closest('[data-share]'); if(sh){openShare(+sh.dataset.share); return;}
@@ -919,8 +1068,8 @@ function setOn(ids,on){ids.forEach(id=>$(id).setAttribute('aria-pressed',id===on
 $('mW').onclick=()=>{lineMode='w';setOn(['mW','mT'],'mW');sel>=0?select(sel,false):(legend(),req());};
 $('mT').onclick=()=>{lineMode='t';setOn(['mW','mT'],'mT');sel>=0?select(sel,false):(legend(),req());};
 [['cM','m'],['cJ','j'],['cO','o']].forEach(([id,m])=>{$(id).onclick=()=>{colMode=m;setOn(['cM','cJ','cO'],id);legend();req();};});
-$('v2').onclick=()=>setView(false);
-$('v3').onclick=()=>setView(true);
+$('v2').onclick = ()=>{exitStream(); setView(false);};
+$('v3').onclick = ()=>{exitStream(); setView(true);};
 
 const zoom = d3.zoom().scaleExtent([.6,40]).on('zoom',e=>{
   if(view3){ // drag spins the sphere, wheel/pinch zooms it
