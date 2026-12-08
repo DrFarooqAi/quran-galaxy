@@ -103,9 +103,24 @@ main{position:relative;flex:1;min-height:0;overflow:hidden}
 .st-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .st-panel .seg{background:transparent;border-color:rgb(255 255 255 / .3)}.st-panel .seg button{color:#c9d2f0}.st-panel .seg button[aria-pressed=true]{background:#fff;color:#0d1330}
 .st-open{height:40px;border:1px solid;border-radius:20px;font:500 14px "Noto Sans",sans-serif;padding:0 14px;cursor:pointer}
+.rc{padding:12px 14px 4px;border-bottom:1px solid var(--line)}
+.rc-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.rc-ar{font:700 30px/1.2 "Amiri",serif;color:var(--ink)}
+.rc-num{font-size:14px;color:var(--ink)}.rc-num b{font-size:18px}.rc-sub{font-size:12px;color:var(--soft);margin:2px 0 8px}
+.rc h4{font:500 12px "Noto Sans",sans-serif;color:var(--soft);margin:10px 0 4px}
+.rc-mm{display:flex;height:10px;border-radius:5px;overflow:hidden}.rc-mm i{display:block}
+.rc-mml{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:3px}
+.rc-rev{display:flex;gap:1px;height:22px;align-items:flex-end}.rc-rev span{flex:1;min-height:2px;border-radius:1px;background:var(--line)}
+.rc-revl{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:2px}
+.rc-forms{display:flex;flex-wrap:wrap;gap:4px 12px;font:20px/1.6 "Amiri",serif;direction:rtl}.rc-forms small{font:12px "Noto Sans",sans-serif;color:var(--soft)}
+.res .rc-pairs button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:5px;padding:6px 10px}
+.rc-pairs .pa{font:20px/1.3 "Amiri",serif;min-width:52px}.rc-pairs .pm{flex:1;font-size:12px;color:var(--soft)}.rc-pairs .pn{font-weight:600;font-variant-numeric:tabular-nums}
+.res .rc-pairs button[aria-pressed=true]{background:var(--chip);border-color:var(--link)}
+.rc-how{font-size:11px;color:var(--soft);margin:6px 0 8px}
+.rc-alt{font-size:12px;color:var(--soft);margin:0 0 8px}.rc-alt button{display:inline;width:auto;border:0;padding:0;background:none;color:var(--link);font:12px "Noto Sans",sans-serif;text-decoration:underline;cursor:pointer}
 footer{font-size:12px;color:var(--soft);padding:6px max(3vw,14px);border-top:1px solid var(--line);background:var(--bg)}
 footer a{color:inherit}
 @media(max-width:600px){.hint{bottom:72px}header{gap:8px;padding-top:10px}.seg button{padding:0 10px;font-size:13px}.sl{display:none}footer{font-size:11px}.tools{justify-content:flex-start}.search{max-width:none;flex-basis:100%}.legend{font-size:12px}}
+@media(min-width:900px){.res{max-height:calc(100% - 70px)}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
@@ -113,7 +128,7 @@ footer a{color:inherit}
 <header>
   <div class="brand"><h1>Quran Galaxy</h1><span class="count">6,236 verses · 114 surahs</span></div>
   <div class="tools">
-    <div class="search"><input id="q" type="text" enterkeyhint="search" placeholder="Search: patience, Moses, mercy…" aria-label="Search verses or topics" autocomplete="off"><button id="qx" aria-label="Clear search">×</button></div>
+    <div class="search"><input id="q" type="text" enterkeyhint="search" placeholder="Search: patience, Moses, صبر, 2:255…" aria-label="Search verses or topics" autocomplete="off"><button id="qx" aria-label="Clear search">×</button></div>
     <span class="segs"><span class="grp"><span class="sl">Lines</span><div class="seg" role="group" aria-label="Lines"><button id="mW" aria-pressed="true">Wording</button><button id="mT" aria-pressed="false">Topic</button></div></span>
     <span class="grp"><span class="sl">Colour</span><div class="seg" role="group" aria-label="Colour"><button id="cM" aria-pressed="true">Makki/Madani</button><button id="cJ" aria-pressed="false">Juz</button><button id="cO" aria-pressed="false">Order</button></div></span>
     <span class="grp"><span class="sl">View</span><div class="seg" role="group" aria-label="View"><button id="v2" aria-pressed="true">Galaxy</button><button id="v3" aria-pressed="false">Sphere</button><button id="v4" aria-pressed="false">Stream</button></div></span></span>
@@ -149,7 +164,7 @@ footer a{color:inherit}
   <div class="status" id="status">Loading the galaxy…</div>
   <aside class="card" id="card" aria-live="polite"></aside>
 </main>
-<footer>Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Quran Text</a> (© Tanzil Project, CC BY 3.0, unchanged) · English: Saheeh International via <a href="https://tanzil.net/trans/" target="_blank" rel="noopener">tanzil.net</a>, non-commercial use · Links: shared Arabic phrases · Topics: keywords in the translation · Free, non-commercial</footer>
+<footer>Arabic: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Quran Text</a> (© Tanzil Project, CC BY 3.0, unchanged) · English: Saheeh International via <a href="https://tanzil.net/trans/" target="_blank" rel="noopener">tanzil.net</a>, non-commercial use · Roots: <a href="https://corpus.quran.com" target="_blank" rel="noopener">Quranic Arabic Corpus</a> (GPL) · Links: shared Arabic phrases · Topics: keywords in the translation · Free, non-commercial</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script>
 {
@@ -1030,13 +1045,95 @@ function drawTree(X, Y, c){
   ctx.globalAlpha = 1;
 }
 
+// ---------- Root View: an Arabic root -> every verse it appears in, its word forms, and the roots it pairs with ----------
+// Roots come from the Quranic Arabic Corpus (built by scripts/build_roots.py into roots.json). Counts are from the text; no AI.
+let ROOTS = null, rootKeys = null, rootOfVerse = null, rootLoad = null, wordMode = false, rootCur = null, rootPair = null;
+const rkNorm = t => normAr(t).replace(/[ءؤئ]/g,'ا').replace(/[^ء-ي]/g,'');
+function loadRoots(){
+  if(!rootLoad) rootLoad = fetch('roots.json').then(r=>{if(!r.ok) throw new Error(r.status); return r.json();}).then(d=>{
+    ROOTS = d; rootKeys = new Map(); rootOfVerse = Array.from({length:6236}, ()=>[]);
+    for(const [k,o] of Object.entries(d)){
+      for(const key of [rkNorm(k), 'bw:'+o.b]){const a = rootKeys.get(key); if(a) a.push(k); else rootKeys.set(key,[k]);}
+      for(const i of o.v) rootOfVerse[i].push(k);
+    }
+    if($('q').value.trim()) runSearch();
+  }).catch(()=>{rootLoad = null;});
+  return rootLoad;
+}
+function findRoot(q){ // "صبر", "ص ب ر", "ص-ب-ر" or Buckwalter "Sbr"
+  const t = q.trim();
+  if(/[ء-ي]/.test(t)){
+    const n = rkNorm(t); if(n.length<2 || n.length>5) return null;
+    if(!ROOTS){loadRoots(); return null;}
+    const hit = rootKeys.get(n); if(!hit) return null;
+    const exact = hit.find(k=>k===t.replace(/[^ء-ي]/g,''));
+    return exact || hit.slice().sort((a,b)=>ROOTS[b].v.length-ROOTS[a].v.length)[0];
+  }
+  if(/^[A-Za-z'>|&<}*$]{2,5}$/.test(t) && ROOTS){const hit = rootKeys.get('bw:'+t); if(hit) return hit[0];}
+  return null;
+}
+function rootPairs(k){ // roots that share verses with k far more often than chance
+  const mine = ROOTS[k].v, n = mine.length, shared = new Map();
+  for(const i of mine) for(const r of rootOfVerse[i]) if(r!==k) shared.set(r,(shared.get(r)||0)+1);
+  const out = [];
+  for(const [r,c] of shared){const df = ROOTS[r].v.length; if(c>=3 && df<1200) out.push({r, c, lift:(c/n)/(df/6236)});}
+  out.forEach(o=>o.score = o.c*Math.log(o.lift)); // strong and frequent both count
+  return out.filter(o=>o.lift>=2).sort((a,b)=>b.score-a.score).slice(0,8);
+}
+function showRoot(k, q){
+  const o = ROOTS[k], ids = o.v, R = $('res');
+  rootCur = k; rootPair = null; path = null; stopReplay(); searchActive = true; tree = null; glow = new Set(ids);
+  let mk = 0; const per = new Array(114).fill(0); ids.forEach(i=>{const s = V[i][0]; per[s-1]++; if(S[s-1].mk) mk++;});
+  const md = ids.length - mk, pmk = Math.round(mk/ids.length*100);
+  const byRev = S.map((s,i)=>({o:s.order, c:per[i]})).sort((a,b)=>a.o-b.o), mx = Math.max(...per);
+  const pairs = rootPairs(k);
+  const spaced = [...k].join(' ');
+  const forms = o.l.map(([lem,c])=>`<span>${esc(lem)} <small>${c}</small></span>`).join('');
+  R.innerHTML = `<div class="rc">
+    <div class="rc-top"><span class="rc-ar" lang="ar" dir="rtl">${esc(spaced)}</span><span class="rc-num"><b>${o.n}</b> times in <b>${ids.length}</b> verses</span></div>
+    <div class="rc-sub">Root · ${esc(o.b)} · in ${per.filter(Boolean).length} of 114 surahs</div>
+    <h4>Makkah and Madinah</h4><div class="rc-mm"><i style="width:${pmk}%;background:var(--mk)"></i><i style="flex:1;background:var(--md)"></i></div>
+    <div class="rc-mml"><span>Makki ${mk} verses (${pmk}%)</span><span>Madani ${md}</span></div>
+    <h4>When it appears, in order of revelation</h4>
+    <div class="rc-rev" aria-label="Verses with this root in each surah, in revelation order">${byRev.map(b=>`<span style="height:${b.c?Math.max(18,b.c/mx*100):8}%;${b.c?`background:${S.find(s=>s.order===b.o).mk?'var(--mk)':'var(--md)'}`:''}"></span>`).join('')}</div>
+    <div class="rc-revl"><span>First revealed</span><span>Last revealed</span></div>
+    <h4>Main word forms</h4><div class="rc-forms" lang="ar">${forms}</div>
+    <h4>Most often paired with</h4>
+    <div class="rc-pairs">${pairs.length ? pairs.map(p=>`<button data-pair="${esc(p.r)}" aria-pressed="false"><span class="pa" lang="ar" dir="rtl">${esc(p.r)}</span><span class="pm">${esc(ROOTS[p.r].b)} · ${p.lift.toFixed(1)}× more than chance</span><span class="pn">${p.c} verses</span></button>`).join('') : '<p class="none">No strong pairs.</p>'}</div>
+    <p class="rc-how">Pairs are roots that share verses with ${esc(k)} far more often than chance. Tap one to see those verses. Roots: Quranic Arabic Corpus; counts from the text.</p>
+    ${/[ء-ي]/.test(q) ? `<p class="rc-alt">Searching the root of “${esc(q)}”. <button id="asWords">Search the exact letters instead</button></p>` : ''}
+  </div><div id="rcList"></div>`;
+  rootList(ids, `${ids.length} verses with ${k}`);
+  R.style.display = 'block'; R.scrollTop = 0; $('card').classList.remove('open'); legend(); req();
+}
+function rootList(ids, title){
+  $('rcList').innerHTML = `<div class="rh">${esc(title)}${ids.length>60?' · showing first 60, all glow':''}</div>` +
+    ids.slice(0,60).map(j=>`<button data-go="${j}"><b>${V[j][0]}:${V[j][1]}</b>${esc(V[j][4].slice(0,110))}${V[j][4].length>110?'…':''}</button>`).join('');
+}
+$('res').addEventListener('click',e=>{
+  const pb = e.target.closest('[data-pair]');
+  if(pb && rootCur){
+    e.stopPropagation();
+    const r = pb.dataset.pair, on = rootPair!==r; rootPair = on ? r : null;
+    document.querySelectorAll('.rc-pairs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pair===rootPair));
+    const base = ROOTS[rootCur].v;
+    if(rootPair){const other = new Set(ROOTS[rootPair].v), both = base.filter(i=>other.has(i)); glow = new Set(both); rootList(both, `${both.length} verses with both ${rootCur} and ${rootPair}`);}
+    else{glow = new Set(base); rootList(base, `${base.length} verses with ${rootCur}`);}
+    req(); return;
+  }
+  if(e.target.closest('#asWords')){e.stopPropagation(); wordMode = true; runSearch();}
+}, true);
+
 function runSearch(){
+  rootCur = null;
   const q = $('q').value.trim(); $('qx').style.display = q?'block':'none';
   const R = $('res');
   if(q.length<2){searchActive=false;glow=null;tree=null;R.style.display='none';if(sel>=0)select(sel,false);else{legend();req();}return;}
   const ql = q.toLowerCase(); let ids = [], label;
   const ti = T.findIndex(t=>t.toLowerCase()===ql) >= 0 ? T.findIndex(t=>t.toLowerCase()===ql) : T.findIndex(t=>t.toLowerCase().startsWith(ql));
   const ref = q.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/);
+  const rk = !ref && !wordMode ? findRoot(q) : null;
+  if(rk){showRoot(rk, q); return;}
   if(ref){const s=+ref[1],a=+ref[2];const j=V.findIndex(v=>v[0]===s&&v[1]===a);if(j>=0){ids=[j];label=`Verse ${s}:${a}`;}}
   else if(ti>=0){V.forEach((v,j)=>{if(v[5].includes(ti))ids.push(j);});label=`Topic: ${T[ti]}`;}
   else if(/[؀-ۿ]/.test(q)){const nq=normAr(q);arN.forEach((t,j)=>{if(t.includes(nq))ids.push(j);});label=`Arabic “${q}”`;}
@@ -1058,7 +1155,7 @@ function runSearch(){
   }
   R.style.display = 'block'; R.scrollTop = 0; $('card').classList.remove('open'); legend(); req();
 }
-let st; $('q').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(runSearch,220);});
+let st; $('q').addEventListener('input',()=>{wordMode=false;clearTimeout(st);st=setTimeout(runSearch,220);});
 $('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('q').value='';runSearch();}});
 $('qx').addEventListener('click',()=>{$('q').value='';runSearch();$('q').focus();});
 $('res').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$('res').style.display='none';if(pickFrom>=0)startPath(pickFrom,+g.dataset.go);else select(+g.dataset.go,true);}});
@@ -1101,7 +1198,7 @@ try{if(localStorage.getItem('qg-view')==='3') setView(true);}catch(e){}
 fetch('verses.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
   V = d; arN = V.map(v=>normAr(v[3])); buildGraph();
   tc = T.map((t,ti)=>V.reduce((n,v)=>n+(v[5].includes(ti)?1:0),0));
-  $('status').remove(); req(); openHash();
+  $('status').remove(); req(); openHash(); loadRoots();
 }).catch(()=>{$('status').textContent='Couldn’t load the verses. Refresh to try again.';});
 }
 </script>
